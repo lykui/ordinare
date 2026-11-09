@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="assets/imgs/favicon.png">
+    <title>Ordinare - Registo</title>
+    <link rel="stylesheet" href="src/css/app/style.css">
+    <script>
+        (function () {
+            var t = localStorage.getItem('ordinare-tema') ||
+                (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+</head>
+
+<body class="page">
+
+    <div class="video-bg"></div>
+    <div class="video-overlay"></div>
+
+
+   <div class="login-container">
+
+    <div class="imgcontainer">
+        <img src="assets/imgs/logo.png" alt="Ordinare" class="logo">
+    </div>
+
+    <form>
+        <label for="fullname">Nome Completo:</label>
+        <input type="text" id="fullname" name="fullname" placeholder="O teu nome completo">
+
+        <label for="email">E-mail:</label>
+        <input type="text" id="email" name="email" placeholder="exemplo@ordinare.com">
+
+        <label for="username">Nome de Utilizador:</label>
+        <input type="text" id="username" name="username" placeholder="ordinare">
+
+        <label for="password">Palavra-Passe:</label>
+        <input type="password" id="password" name="password" placeholder="●●●●●●●●●">
+
+        <label for="confirm-password">Confirmar Palavra-Passe:</label>
+        <input type="password" id="confirm-password" name="confirm-password" placeholder="●●●●●●●●●">
+
+        <div class="check">
+            <input type="checkbox" id="terms" name="terms" required>
+            <label for="terms">Aceito os <a href="#">Termos e Condições</a></label>
+        </div>
+
+        <button type="submit" class="btn-submit">Criar Conta</button><br>
+        
+        <div class="redirect-login">
+            <span>Já tens uma conta? <a href="login.html">Iniciar Sessão</a></span>
+        </div>
+    </form>
+
+</div>
+</body>
+
+</html>

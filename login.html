@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="assets/imgs/favicon.png">
+    <title>Ordinare - Login</title>
+    <link rel="stylesheet" href="src/css/app/style.css">
+    <script>
+        (function () {
+            var t = localStorage.getItem('ordinare-tema') ||
+                (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+</head>
+
+<body class="page">
+
+    <div class="video-bg"></div>
+    <div class="video-overlay"></div>
+
+
+    <div class="login-container">
+
+    <div class="imgcontainer">
+        <img src="assets/imgs/logo.png" alt="Ordinare" class="logo">
+    </div>
+
+    <form>
+        <label for="username">Nome de Utilizador:</label>
+        <input type="text" id="username" name="username" placeholder="ordinare">
+
+        <label for="password">Palavra-Pass:</label>
+        <input type="password" id="password" name="password" placeholder="●●●●●●●●●">
+
+        <div class="check">
+            <input type="checkbox" id="remember" name="remember">
+            <label for="remember">Manter-me Conectado</label>
+            <span class="psw">Esqueceu da<a href="#"> Palavra-Pass</a>?</span>
+        </div>
+        
+        <button type="submit">Entrar</button>
+
+        <div class="signup-redirect" style="text-align: center; margin-top: 15px; font-size: 14px;">
+            <span>Não tem conta? <a href="register.html" style="color: var(--primary-text); text-decoration: none; font-weight: bold;">Registe-se</a></span>
+        </div>
+
+    </form>
+
+</div>
+
+    </div>
+</body>
+
+</html>
