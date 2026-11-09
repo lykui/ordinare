@@ -1,402 +1,281 @@
-# -*- coding: utf-8 -*-
-# SISTEMA DE ANALISE DE FUTEBOL
-# Pandas (CSV e dados) + Matplotlib (graficos)
-
 import pandas as pd
 import matplotlib.pyplot as plt
 
-# DataFrames globais (comecam vazios ate carregar os ficheiros)
-equipas = None
-jogos = None
-jogos_nomes = None   # jogos com os nomes das equipas (em vez dos IDs)
+
+def menu():
+    print("""
+=============================================
+SISTEMA DE ANÁLISE DE FUTEBOL
+=============================================
+
+1 - Carregar os ficheiros CSV
+2 - Consultar equipas e jogos
+3 - Consultar resultados por equipa
+4 - Construir a classificação
+5 - Analisar golos do campeonato
+6 - Analisar espectadores
+7 - Gráfico da classificação
+8 - Gráfico de golos por jornada
+9 - Gráfico de vitórias, empates e derrotas
+10 - Gráfico de espectadores por equipa
+0 - Sair
+
+=============================================
+""")
 
 
-# ---------------------------------------------------------------
-# MENU
-# ---------------------------------------------------------------
-def mostrar_menu():
-    print()
-    print("=" * 45)
-    print("SISTEMA DE ANÁLISE DE FUTEBOL")
-    print("=" * 45)
-    print("1 - Carregar os ficheiros CSV")
-    print("2 - Consultar equipas e jogos")
-    print("3 - Consultar resultados por equipa")
-    print("4 - Construir a classificação")
-    print("5 - Analisar golos do campeonato")
-    print("6 - Analisar espectadores")
-    print("7 - Gráfico da classificação")
-    print("8 - Gráfico de golos por jornada")
-    print("9 - Gráfico de vitórias, empates e derrotas")
-    print("10 - Gráfico de espectadores por equipa")
-    print("0 - Sair")
-    print("=" * 45)
-
-
-# ---------------------------------------------------------------
-# FUNCOES AUXILIARES
-# ---------------------------------------------------------------
-def dados_carregados():
-    """Verifica se a opcao 1 ja foi feita."""
-    if equipas is None or jogos is None:
-        print("Primeiro tem de carregar os ficheiros (opção 1).")
-        return False
-    return True
-
-
-def juntar_nomes():
-    """Cruza jogos com equipas (merge) para ter o nome da casa e do fora."""
-    global jogos_nomes
-
-    # Nomes das equipas da casa
-    casa = equipas[["ID_Equipa", "Equipa"]]
-    casa = casa.rename(columns={"ID_Equipa": "ID_Casa", "Equipa": "Casa"})
-    tabela = jogos.merge(casa, on="ID_Casa")
-
-    # Nomes das equipas visitantes
-    fora = equipas[["ID_Equipa", "Equipa"]]
-    fora = fora.rename(columns={"ID_Equipa": "ID_Fora", "Equipa": "Fora"})
-    tabela = tabela.merge(fora, on="ID_Fora")
-
-    jogos_nomes = tabela.sort_values("ID_Jogo")
-
-
-def guardar_grafico(nome_ficheiro):
-    """Guarda o grafico em PNG, mostra-o e fecha-o."""
-    plt.savefig(nome_ficheiro)
-    print("Gráfico guardado em", nome_ficheiro)
-    plt.show()
-    plt.close()
-
-
-# ---------------------------------------------------------------
-# OPCAO 1 - Carregar CSV
-# ---------------------------------------------------------------
 def carregar_ficheiros():
-    global equipas, jogos
     try:
-        # Os ficheiros usam ';' como separador e tem BOM (utf-8-sig)
-        equipas = pd.read_csv("equipas.csv", sep=";", encoding="utf-8-sig")
-        jogos = pd.read_csv("jogos.csv", sep=";", encoding="utf-8-sig")
-    except FileNotFoundError:
-        print("Erro: ficheiros CSV não encontrados na pasta do programa.")
-        return
+        equipas = pd.read_csv("equipas.csv", sep=";")
+        jogos = pd.read_csv("jogos.csv", sep=";")
+    except Exception:
+        print("Erro ao carregar os ficheiros.")
+        return None, None, None
 
-    juntar_nomes()
-    print("Ficheiros carregados com sucesso!")
+    # cruzar os dois ficheiros: nome da equipa da casa
+    casa = equipas[["ID_Equipa", "Equipa"]]
+    casa.columns = ["ID_Casa", "Casa"]
+    completo = jogos.merge(casa, on="ID_Casa")
+
+    # cruzar os dois ficheiros: nome da equipa visitante
+    fora = equipas[["ID_Equipa", "Equipa"]]
+    fora.columns = ["ID_Fora", "Fora"]
+    completo = completo.merge(fora, on="ID_Fora")
+
+    completo["TotalGolos"] = completo["GolosCasa"] + completo["GolosFora"]
+    completo = completo.sort_values(by=["ID_Jogo"])
+
+    print("Ficheiros carregados com sucesso.")
     print("Equipas:", len(equipas), "registos")
     print("Jogos:", len(jogos), "registos")
+    return equipas, jogos, completo
 
 
-# ---------------------------------------------------------------
-# OPCAO 2 - Consultar equipas e jogos
-# ---------------------------------------------------------------
-def consultar_equipas_jogos():
-    if not dados_carregados():
-        return
-
+def consultar(equipas, completo):
     print("1 - Ver equipas")
     print("2 - Ver jogos")
-    escolha = input("Escolha: ")
+    op = input("Opção: ")
 
-    if escolha == "1":
-        print()
-        print(equipas.to_string(index=False))
-    elif escolha == "2":
-        colunas = ["ID_Jogo", "Data", "Jornada", "Casa",
-                   "GolosCasa", "GolosFora", "Fora", "Espectadores"]
-        print()
-        print(jogos_nomes[colunas].to_string(index=False))
+    if op == "1":
+        print(equipas)
+    elif op == "2":
+        print(completo[["Data", "Jornada", "Casa", "GolosCasa", "GolosFora", "Fora", "Espectadores"]])
     else:
         print("Opção inválida.")
 
 
-# ---------------------------------------------------------------
-# OPCAO 3 - Resultados por equipa
-# ---------------------------------------------------------------
-def resultados_por_equipa():
-    if not dados_carregados():
+def resultados_equipa(completo):
+    nome = input("Nome da equipa: ")
+
+    res = completo[(completo["Casa"] == nome) | (completo["Fora"] == nome)]
+    if len(res) == 0:
+        print("Não existem resultados.")
         return
 
-    nome = input("Nome da equipa: ").strip().lower()
+    res = res.sort_values(by=["Data"])
+    for i in res.index:
+        linha = res.loc[i]
 
-    # Procura equipas cujo nome contem o texto escrito
-    encontradas = equipas[equipas["Equipa"].str.lower().str.contains(nome, regex=False)]
-
-    if nome == "" or len(encontradas) == 0:
-        print("Equipa não encontrada. Equipas existentes:")
-        print(equipas["Equipa"].to_string(index=False))
-        return
-    if len(encontradas) > 1:
-        print("Escreva o nome com mais detalhe. Encontradas:")
-        print(encontradas["Equipa"].to_string(index=False))
-        return
-
-    equipa = encontradas.iloc[0]["Equipa"]
-
-    # Jogos em que a equipa jogou (em casa ou fora)
-    filtro = (jogos_nomes["Casa"] == equipa) | (jogos_nomes["Fora"] == equipa)
-    seus_jogos = jogos_nomes[filtro].sort_values("Data")
-
-    print()
-    print("Jogos de", equipa)
-    print("-" * 70)
-    for i, linha in seus_jogos.iterrows():
-        if linha["Casa"] == equipa:
+        if linha["Casa"] == nome:
             adversario = linha["Fora"]
-            golos_eq = linha["GolosCasa"]
-            golos_adv = linha["GolosFora"]
-            local = "Casa"
+            marcados = linha["GolosCasa"]
+            sofridos = linha["GolosFora"]
         else:
             adversario = linha["Casa"]
-            golos_eq = linha["GolosFora"]
-            golos_adv = linha["GolosCasa"]
-            local = "Fora"
+            marcados = linha["GolosFora"]
+            sofridos = linha["GolosCasa"]
 
-        if golos_eq > golos_adv:
+        if marcados > sofridos:
             resultado = "Vitória"
-        elif golos_eq == golos_adv:
+        elif marcados == sofridos:
             resultado = "Empate"
         else:
             resultado = "Derrota"
 
-        print(linha["Data"], "|", local, "| vs", adversario,
-              "|", golos_eq, "-", golos_adv, "|", resultado)
+        print(f"{linha['Data']} | Adversário: {adversario} | {marcados} - {sofridos} | {resultado}")
 
 
-# ---------------------------------------------------------------
-# OPCAO 4 - Classificacao
-# ---------------------------------------------------------------
-def calcular_classificacao():
-    """Devolve um DataFrame com a classificacao (nao imprime)."""
-    linhas = []
+def calcular_classificacao(equipas, jogos):
+    nomes = []
+    jogados = []
+    vitorias = []
+    empates = []
+    derrotas = []
+    marcados = []
+    sofridos = []
 
-    for i, eq in equipas.iterrows():
-        id_eq = eq["ID_Equipa"]
-        em_casa = jogos[jogos["ID_Casa"] == id_eq]
-        fora = jogos[jogos["ID_Fora"] == id_eq]
+    for i in equipas.index:
+        id_equipa = equipas.loc[i]["ID_Equipa"]
+        em_casa = jogos[jogos["ID_Casa"] == id_equipa]
+        fora = jogos[jogos["ID_Fora"] == id_equipa]
 
-        vitorias = (em_casa["GolosCasa"] > em_casa["GolosFora"]).sum() + \
-                   (fora["GolosFora"] > fora["GolosCasa"]).sum()
-        empates = (em_casa["GolosCasa"] == em_casa["GolosFora"]).sum() + \
-                  (fora["GolosFora"] == fora["GolosCasa"]).sum()
-        derrotas = (em_casa["GolosCasa"] < em_casa["GolosFora"]).sum() + \
-                   (fora["GolosFora"] < fora["GolosCasa"]).sum()
+        v = len(em_casa[em_casa["GolosCasa"] > em_casa["GolosFora"]]) + len(fora[fora["GolosFora"] > fora["GolosCasa"]])
+        e = len(em_casa[em_casa["GolosCasa"] == em_casa["GolosFora"]]) + len(fora[fora["GolosFora"] == fora["GolosCasa"]])
+        d = len(em_casa[em_casa["GolosCasa"] < em_casa["GolosFora"]]) + len(fora[fora["GolosFora"] < fora["GolosCasa"]])
 
-        marcados = em_casa["GolosCasa"].sum() + fora["GolosFora"].sum()
-        sofridos = em_casa["GolosFora"].sum() + fora["GolosCasa"].sum()
+        nomes.append(equipas.loc[i]["Equipa"])
+        jogados.append(len(em_casa) + len(fora))
+        vitorias.append(v)
+        empates.append(e)
+        derrotas.append(d)
+        marcados.append(em_casa["GolosCasa"].sum() + fora["GolosFora"].sum())
+        sofridos.append(em_casa["GolosFora"].sum() + fora["GolosCasa"].sum())
 
-        linhas.append({
-            "Equipa": eq["Equipa"],
-            "J": len(em_casa) + len(fora),
-            "V": vitorias,
-            "E": empates,
-            "D": derrotas,
-            "GM": marcados,
-            "GS": sofridos,
-            "DG": marcados - sofridos,
-            "Pts": vitorias * 3 + empates
-        })
+    dados = {
+        "Equipa": nomes,
+        "J": jogados,
+        "V": vitorias,
+        "E": empates,
+        "D": derrotas,
+        "GM": marcados,
+        "GS": sofridos,
+    }
 
-    tabela = pd.DataFrame(linhas)
+    tabela = pd.DataFrame(dados)
+    tabela["DG"] = tabela["GM"] - tabela["GS"]
+    tabela["Pts"] = tabela["V"] * 3 + tabela["E"]
+
     tabela = tabela.sort_values(by=["Pts", "DG", "GM"], ascending=False)
     tabela = tabela.reset_index(drop=True)
-    tabela.index = tabela.index + 1      # posicoes comecam em 1
     return tabela
 
 
-def mostrar_classificacao():
-    if not dados_carregados():
-        return
-    tabela = calcular_classificacao()
-    print()
-    print("CLASSIFICAÇÃO")
-    print("(J=Jogos V=Vitórias E=Empates D=Derrotas GM=Golos marcados "
-          "GS=Golos sofridos DG=Diferença Pts=Pontos)")
-    print(tabela.to_string())
+def classificacao(equipas, jogos):
+    tabela = calcular_classificacao(equipas, jogos)
+    print(tabela)
 
 
-# ---------------------------------------------------------------
-# OPCAO 5 - Golos
-# ---------------------------------------------------------------
-def analisar_golos():
-    if not dados_carregados():
-        return
+def analisar_golos(equipas, jogos, completo):
+    print("Total de golos:", completo["TotalGolos"].sum())
+    print("Média de golos por jogo:", completo["TotalGolos"].mean())
 
-    total_golos_jogo = jogos_nomes["GolosCasa"] + jogos_nomes["GolosFora"]
-    total = total_golos_jogo.sum()
-    media = total_golos_jogo.mean()
+    i = completo["TotalGolos"].idxmax()
+    res = completo.loc[i]
+    print(f"Jogo com mais golos: {res['Casa']} {res['GolosCasa']} - {res['GolosFora']} {res['Fora']} ({res['TotalGolos']} golos)")
 
-    # Jogo com mais golos
-    pos = total_golos_jogo.idxmax()
-    jogo = jogos_nomes.loc[pos]
+    tabela = calcular_classificacao(equipas, jogos)
 
-    tabela = calcular_classificacao()
-    mais_marcados = tabela[tabela["GM"] == tabela["GM"].max()]
-    menos_sofridos = tabela[tabela["GS"] == tabela["GS"].min()]
+    print("Equipa com mais golos marcados:")
+    print(tabela[tabela["GM"] == tabela["GM"].max()][["Equipa", "GM"]])
 
-    print()
-    print("Total de golos:", total)
-    print("Média de golos por jogo:", round(media, 2))
-    print("Jogo com mais golos:", jogo["Casa"], jogo["GolosCasa"], "-",
-          jogo["GolosFora"], jogo["Fora"],
-          "(" + str(total_golos_jogo[pos]) + " golos, jornada",
-          str(jogo["Jornada"]) + ")")
-    for i, linha in mais_marcados.iterrows():
-        print("Equipa com mais golos marcados:", linha["Equipa"],
-              "(" + str(linha["GM"]) + ")")
-    for i, linha in menos_sofridos.iterrows():
-        print("Equipa com menos golos sofridos:", linha["Equipa"],
-              "(" + str(linha["GS"]) + ")")
+    print("Equipa com menos golos sofridos:")
+    print(tabela[tabela["GS"] == tabela["GS"].min()][["Equipa", "GS"]])
 
 
-# ---------------------------------------------------------------
-# OPCAO 6 - Espectadores
-# ---------------------------------------------------------------
-def media_espectadores_casa():
-    """Serie com a media de espectadores nos jogos em casa de cada equipa."""
-    media = jogos_nomes.groupby("Casa")["Espectadores"].mean()
-    return media.round(0)
+def analisar_espectadores(completo):
+    print("Total de espectadores:", completo["Espectadores"].sum())
+    print("Média de espectadores por jogo:", completo["Espectadores"].mean())
 
+    i = completo["Espectadores"].idxmax()
+    res = completo.loc[i]
+    print(f"Jogo com maior assistência: {res['Casa']} {res['GolosCasa']} - {res['GolosFora']} {res['Fora']} ({res['Espectadores']} espectadores)")
 
-def analisar_espectadores():
-    if not dados_carregados():
-        return
-
-    total = jogos_nomes["Espectadores"].sum()
-    media = jogos_nomes["Espectadores"].mean()
-
-    pos = jogos_nomes["Espectadores"].idxmax()
-    jogo = jogos_nomes.loc[pos]
-
-    print()
-    print("Total de espectadores:", total)
-    print("Média de espectadores por jogo:", round(media, 2))
-    print("Jogo com maior assistência:", jogo["Casa"], jogo["GolosCasa"], "-",
-          jogo["GolosFora"], jogo["Fora"],
-          "(" + str(jogo["Espectadores"]) + " espectadores)")
-    print()
     print("Média de espectadores nos jogos em casa:")
-    print(media_espectadores_casa().to_string())
+    resumo = completo.groupby("Casa")["Espectadores"].mean()
+    print(resumo)
 
 
-# ---------------------------------------------------------------
-# OPCAO 7 - Grafico da classificacao
-# ---------------------------------------------------------------
-def grafico_classificacao():
-    if not dados_carregados():
-        return
-    tabela = calcular_classificacao()
+def grafico_classificacao(equipas, jogos):
+    tabela = calcular_classificacao(equipas, jogos)
+    tabela = tabela.sort_values(by=["Pts", "DG", "GM"])
 
-    plt.figure(figsize=(10, 6))
-    plt.barh(tabela["Equipa"], tabela["Pts"], color="steelblue")
-    plt.gca().invert_yaxis()          # 1.o classificado fica no topo
-    plt.title("Classificação do Campeonato")
+    plt.figure()
+    plt.barh(tabela["Equipa"], tabela["Pts"])
+    plt.title("Classificação do campeonato")
     plt.xlabel("Pontos")
-    plt.ylabel("Equipas")
+    plt.ylabel("Equipa")
     plt.tight_layout()
-    guardar_grafico("grafico_classificacao.png")
+    plt.savefig("grafico_classificacao.png")
+    plt.show()
 
 
-# ---------------------------------------------------------------
-# OPCAO 8 - Golos por jornada
-# ---------------------------------------------------------------
-def grafico_golos_jornada():
-    if not dados_carregados():
-        return
+def grafico_golos_jornada(completo):
+    resumo = completo.groupby("Jornada", as_index=False)["TotalGolos"].sum()
 
-    golos = jogos["GolosCasa"] + jogos["GolosFora"]
-    por_jornada = golos.groupby(jogos["Jornada"]).sum()
-
-    plt.figure(figsize=(10, 6))
-    plt.plot(por_jornada.index, por_jornada.values, marker="o",
-             color="green", label="Golos")
-    plt.title("Total de Golos por Jornada")
+    plt.figure()
+    plt.plot(resumo["Jornada"], resumo["TotalGolos"], marker="o")
+    plt.title("Total de golos por jornada")
     plt.xlabel("Jornada")
-    plt.ylabel("Total de golos")
-    plt.xticks(por_jornada.index)
-    plt.legend()
-    plt.grid(True)
+    plt.ylabel("Golos")
     plt.tight_layout()
-    guardar_grafico("grafico_golos_jornada.png")
+    plt.savefig("grafico_golos_jornada.png")
+    plt.show()
 
 
-# ---------------------------------------------------------------
-# OPCAO 9 - Grafico circular de resultados
-# ---------------------------------------------------------------
-def grafico_resultados():
-    if not dados_carregados():
-        return
+def grafico_resultados(jogos):
+    vitorias_casa = len(jogos[jogos["GolosCasa"] > jogos["GolosFora"]])
+    empates = len(jogos[jogos["GolosCasa"] == jogos["GolosFora"]])
+    vitorias_fora = len(jogos[jogos["GolosCasa"] < jogos["GolosFora"]])
 
-    vit_casa = (jogos["GolosCasa"] > jogos["GolosFora"]).sum()
-    empates = (jogos["GolosCasa"] == jogos["GolosFora"]).sum()
-    vit_fora = (jogos["GolosCasa"] < jogos["GolosFora"]).sum()
-
-    valores = [vit_casa, empates, vit_fora]
+    valores = [vitorias_casa, empates, vitorias_fora]
     nomes = ["Vitórias da casa", "Empates", "Vitórias do visitante"]
 
-    plt.figure(figsize=(8, 8))
-    plt.pie(valores, labels=nomes, autopct="%1.1f%%",
-            colors=["steelblue", "gold", "tomato"])
-    plt.title("Distribuição dos Resultados")
-    plt.legend(loc="lower right")
+    plt.figure()
+    plt.pie(valores, labels=nomes, autopct="%1.1f%%")
+    plt.title("Distribuição dos resultados")
+    plt.savefig("grafico_resultados.png")
+    plt.show()
+
+
+def grafico_espectadores(completo):
+    resumo = completo.groupby("Casa")["Espectadores"].mean()
+
+    plt.figure()
+    plt.bar(resumo.index, resumo.values)
+    plt.title("Média de espectadores nos jogos em casa")
+    plt.xlabel("Equipa")
+    plt.ylabel("Espectadores")
+    plt.xticks(rotation=45)
     plt.tight_layout()
-    guardar_grafico("grafico_resultados.png")
+    plt.savefig("grafico_espectadores.png")
+    plt.show()
 
 
-# ---------------------------------------------------------------
-# OPCAO 10 - Espectadores por equipa
-# ---------------------------------------------------------------
-def grafico_espectadores():
-    if not dados_carregados():
-        return
-    media = media_espectadores_casa()
+if __name__ == "__main__":
+    equipas = None
+    jogos = None
+    completo = None
 
-    plt.figure(figsize=(10, 6))
-    plt.bar(media.index, media.values, color="darkorange",
-            label="Média em casa")
-    plt.title("Média de Espectadores nos Jogos em Casa")
-    plt.xlabel("Equipas")
-    plt.ylabel("Média de espectadores")
-    plt.xticks(rotation=45, ha="right")
-    plt.legend()
-    plt.tight_layout()
-    guardar_grafico("grafico_espectadores.png")
-
-
-# ---------------------------------------------------------------
-# PROGRAMA PRINCIPAL
-# ---------------------------------------------------------------
-def main():
     while True:
-        mostrar_menu()
-        opcao = input("Escolha uma opção: ").strip()
+        menu()
+        opcao = input("Opção: ")
 
         if opcao == "1":
-            carregar_ficheiros()
-        elif opcao == "2":
-            consultar_equipas_jogos()
-        elif opcao == "3":
-            resultados_por_equipa()
-        elif opcao == "4":
-            mostrar_classificacao()
-        elif opcao == "5":
-            analisar_golos()
-        elif opcao == "6":
-            analisar_espectadores()
-        elif opcao == "7":
-            grafico_classificacao()
-        elif opcao == "8":
-            grafico_golos_jornada()
-        elif opcao == "9":
-            grafico_resultados()
-        elif opcao == "10":
-            grafico_espectadores()
+            equipas, jogos, completo = carregar_ficheiros()
+
         elif opcao == "0":
-            print("Programa terminado.")
+            print("Até breve.")
             break
+
+        elif equipas is None:
+            print("Carregue primeiro os ficheiros CSV (opção 1).")
+
+        elif opcao == "2":
+            consultar(equipas, completo)
+
+        elif opcao == "3":
+            resultados_equipa(completo)
+
+        elif opcao == "4":
+            classificacao(equipas, jogos)
+
+        elif opcao == "5":
+            analisar_golos(equipas, jogos, completo)
+
+        elif opcao == "6":
+            analisar_espectadores(completo)
+
+        elif opcao == "7":
+            grafico_classificacao(equipas, jogos)
+
+        elif opcao == "8":
+            grafico_golos_jornada(completo)
+
+        elif opcao == "9":
+            grafico_resultados(jogos)
+
+        elif opcao == "10":
+            grafico_espectadores(completo)
+
         else:
-            print("Opção inválida. Tente novamente.")
-
-
-main()
+            print("Opção inválida.")
