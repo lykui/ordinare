@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="assets/imgs/favicon.png">
 
-    <title>Ordinare | Gestão financeira</title>
+    <title>Ordinare | Gestão financeira simulada</title>
     <meta name="description" content="Ordinare: plataforma de gestão financeira simulada para uso pessoal, partilhado e empresarial.">
 
     <link href="src/css/lib/bootstrap.css" rel="stylesheet">
+    <link href="src/css/lib/sonner.css" rel="stylesheet">
     <link href="src/css/app/style.css" rel="stylesheet">
 
     <!-- Aplica o tema guardado antes de desenhar a página (evita "flash") -->
@@ -52,6 +53,9 @@
 
     <!-- HERO -->
     <header class="hero-ord" id="inicio">
+        <video class="hero-ord__video" id="heroVideo" autoplay muted loop playsinline preload="metadata" aria-hidden="true">
+            <source src="assets/videos/x.mp4" type="video/mp4">
+        </video>
         <div class="hero-ord__veil"></div>
 
         <div class="container py-5">
@@ -147,8 +151,8 @@
                 <div class="col-md-4">
                     <h4>Contactos</h4>
                     <ul>
-                        <li>📧 <a href="mailto:teuemail@exemplo.com">teuemail@exemplo.com</a></li>
-                        <li>📞 <a href="tel:+351000000000">+351 000 000 000</a></li>
+                        <li>📧 <a href="mailto:gestorordinare@proton.me">gestorordinare@proton.me</a></li>
+                        <li>📞 <a href="tel:+351966568941">+351 966 568 941</a></li>
                         <li>📍 Lisboa, Portugal</li>
                     </ul>
                 </div>
@@ -162,11 +166,11 @@
                     </ul>
                 </div>
             </div>
-            <p class="copy mb-0">© 2026 Ordinare · Projeto final · Todos os valores são fictícios.</p>
+            <p class="copy mb-0">© 2026 Ordinare ·</p>
         </div>
     </footer>
 
-   
+    <script src="src/js/lib/sonner.js"></script>
     <script src="src/js/lib/bootstrap.js"></script>
     <script src="src/js/lib/jquery.js"></script>
     <script>
