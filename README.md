@@ -1,1 +1,9 @@
-# ordenare
+# Ordinare
+
+## TXT's Online:
+* Contexto: https://pad.riseup.net/p/ordinare-contexto-keep (delete code: <TODO:DANIEL está no meu PC de casa, depois coloco>)
+* Regras de Negócio: https://pad.riseup.net/p/ordinare-regras-negocio-keep (delete code: 042e06bf30664b86b385f5b76649309cf8191ff67b7192135fe15294f08e1d6f)
+* Modelo Relacional (simulado): https://pad.riseup.net/p/ordinare-modelo-er-sim-keep (delete code: d5ae3e57158ac9d8fa9f0d19602db355c3fa293d1471f7ba3c1412e84d086349 | 9652a913148c60942597e4966156ad3228c6efce83f23dd9b45f423d6dfcf3fa)
+* Modelo Relacional (completo): https://pad.riseup.net/p/ordinare-modelo-er-keep (delete code: f5bd99013a67e802ecccfbc0a6347f94b16583002babb993ad0b700cde203d9d)
+* Atividade e Tarefas: https://pad.riseup.net/p/ordinare-atividade-tarefas-keep (delete code: 0d1d749d5c88212c05d8cc05b7117ab1d4f70428cfb06aacc8236045f992b36b)
+
