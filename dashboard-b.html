@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="pt-PT" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" href="assets/imgs/favicon.png">
+
+    <title>Dashboard da empresa | Ordinare</title>
+
+    <link rel="stylesheet" href="src/css/lib/tabler-icons.css">
+    <link rel="stylesheet" href="src/css/app/style.css">
+
+    <script>
+        (function () {
+            var tema = localStorage.getItem('ordinare-tema') ||
+                (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+            document.documentElement.setAttribute('data-theme', tema);
+        })();
+    </script>
+</head>
+
+<body class="dash-page">
+
+    <div class="dash" id="dash-app" data-dash="empresa">
+
+        <aside class="dash-side">
+
+            <a class="dash-brand" href="index.html">
+                <span class="dash-brand-mark">O</span>
+                <span class="dash-brand-name">Ordinare</span>
+            </a>
+
+            <!-- Preenchido pelo site.js conforme o tipo de conta -->
+            <nav class="dash-nav" id="dash-nav" aria-label="Menu do dashboard"></nav>
+
+            <button class="dash-nav-item dash-theme"
+                    id="theme-toggle"
+                    type="button"
+                    aria-label="Alternar modo claro e escuro">
+                <i class="ti ti-moon icon-moon" aria-hidden="true"></i>
+                <i class="ti ti-sun icon-sun" aria-hidden="true"></i>
+                <span class="dash-nav-label">
+                    <span class="label-dark">Modo escuro</span>
+                    <span class="label-light">Modo claro</span>
+                </span>
+            </button>
+
+        </aside>
+
+        <main class="dash-main">
+
+            <header class="dash-header">
+                <div>
+                    <h1 id="dash-title">Dashboard</h1>
+                    <p class="dash-muted" id="dash-sub"></p>
+                </div>
+
+                <!-- Escolher a empresa (preenchido pelo site.js) -->
+                <div class="dash-empresas" id="dash-empresas"></div>
+            </header>
+
+            <div id="dash-view"></div>
+
+        </main>
+
+    </div>
+
+    <script src="src/js/lib/chart.js"></script>
+    <script src="src/js/app/site.js"></script>
+
+</body>
+</html>

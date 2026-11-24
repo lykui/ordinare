@@ -61,9 +61,9 @@
             </a>
 
             <div class="auth-heading">
-                <span class="section-eyebrow">Começa agora</span>
+                <span class="section-eyebrow" id="auth-eyebrow">Começa agora</span>
 
-                <h1>Cria a tua conta.</h1>
+                <h1 id="auth-title">Cria a tua conta.</h1>
 
                 <p id="auth-subtitle">
                     Escolhe o tipo de conta que melhor se adapta a ti.
@@ -239,7 +239,106 @@
 
             </form>
 
-            <p class="auth-switch">
+            <!-- Passo 3 (só conta pessoal): criar já um grupo? -->
+
+            <div class="group-step" id="group-step" hidden>
+
+                <div class="account-picker" id="group-choices">
+
+                    <button class="account-card account-card-personal"
+                            type="button"
+                            id="group-create-choice">
+
+                        <svg class="account-card-art" viewBox="0 0 24 24"
+                             fill="none" stroke="currentColor" stroke-width="1.5"
+                             aria-hidden="true">
+                            <circle cx="9" cy="8" r="3.5"/>
+                            <circle cx="17" cy="9" r="2.5"/>
+                            <path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5M15 14.2c.6-.2 1.3-.2 2-.2 2.8 0 5 2.2 5 5"/>
+                        </svg>
+
+                        <span class="account-card-eyebrow">Em conjunto</span>
+                        <strong class="account-card-title">Criar um grupo</strong>
+                        <span class="account-card-text">
+                            Dá-lhe um nome e indica quem faz parte. Ficas como responsável.
+                        </span>
+
+                        <span class="account-card-arrow" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none"
+                                 stroke="currentColor" stroke-width="2.4"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 12h14M13 6l6 6-6 6"/>
+                            </svg>
+                        </span>
+                    </button>
+
+                    <button class="group-skip" type="button" id="group-skip">
+                        Agora não, ir para o meu dashboard <span>→</span>
+                    </button>
+
+                </div>
+
+                <form id="group-form" novalidate hidden>
+
+                    <div class="form-grid">
+
+                        <div class="form-field full-field">
+                            <label for="group-name">Nome do grupo</label>
+
+                            <input type="text"
+                                   id="group-name"
+                                   name="group_name"
+                                   placeholder="Ex.: Casa da Graça"
+                                   maxlength="40"
+                                   required>
+                        </div>
+
+                        <fieldset class="form-field full-field group-type">
+                            <legend>Como vão gerir o dinheiro?</legend>
+
+                            <label class="group-type-option">
+                                <input type="radio" name="group_type" value="dividir" checked>
+                                <span>
+                                    <strong>Dividir despesas</strong>
+                                    <small>Cada um paga coisas e o Ordinare diz quem deve a quem. Ideal para colegas de casa e viagens.</small>
+                                </span>
+                            </label>
+
+                            <label class="group-type-option">
+                                <input type="radio" name="group_type" value="caixa">
+                                <span>
+                                    <strong>Caixa comum</strong>
+                                    <small>Cada um mete uma quota por mês e as despesas saem daí. Ideal para casais e famílias.</small>
+                                </span>
+                            </label>
+                        </fieldset>
+
+                        <div class="form-field full-field">
+                            <label for="group-members">Outros membros <span>(opcional)</span></label>
+
+                            <input type="text"
+                                   id="group-members"
+                                   name="group_members"
+                                   placeholder="Nomes separados por vírgulas, ex.: Ana, Rui">
+
+                            <small>Podes adicionar mais pessoas depois.</small>
+                        </div>
+
+                    </div>
+
+                    <button class="auth-submit" type="submit">
+                        Criar grupo <span>→</span>
+                    </button>
+
+                    <button class="group-skip" type="button" id="group-back">
+                        ← Voltar
+                    </button>
+
+                </form>
+
+            </div>
+
+            <p class="auth-switch" id="auth-switch">
                 Já tens uma conta?
                 <a href="login.html">Iniciar sessão</a>
             </p>
