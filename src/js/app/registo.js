@@ -100,6 +100,27 @@ if (accountPicker) {
 }
 
 
+// ---------- Nome de utilizador (@) ----------
+
+// O nome de utilizador começa sempre por @ (no futuro serve para procurar
+// pessoas e adicioná-las a um grupo). Aqui fica guardado já com o @.
+function lerUsername(texto) {
+    var u = String(texto || '').trim().toLowerCase().replace(/^@+/, '');
+    return /^[a-z0-9._]{3,20}$/.test(u) ? '@' + u : '';
+}
+
+var usernameInput = document.getElementById('username');
+
+if (usernameInput && registerFormEl) {
+    // Quem escrever o @ não fica com ele repetido (o @ já aparece no campo)
+    usernameInput.addEventListener('input', function () {
+        var limpo = usernameInput.value.replace(/@/g, '').replace(/\s/g, '');
+        if (limpo !== usernameInput.value) usernameInput.value = limpo;
+        usernameInput.classList.remove('is-invalid');
+    });
+}
+
+
 // ---------- Ir para o dashboard ----------
 
 // Os dados do registo vão no endereço e é o dashboard que os grava (dados.js).
@@ -158,6 +179,23 @@ if (registerForm) {
             return;
         }
 
+        var username = lerUsername(usernameInput.value);
+
+        usernameInput.classList.remove('is-invalid');
+
+        if (!username) {
+
+            usernameInput.classList.add('is-invalid');
+
+            toast.error(
+                'O nome de utilizador deve ter 3 a 20 caracteres: letras, números, ponto ou _ (sem espaços).'
+            );
+
+            usernameInput.focus();
+
+            return;
+        }
+
         var password =
             document.getElementById('password').value;
 
@@ -191,7 +229,7 @@ if (registerForm) {
         // (nunca guardamos a palavra-passe).
         registoAtual = {
             nome: document.getElementById('fullname').value.trim(),
-            username: document.getElementById('username').value.trim(),
+            username: username,
             email: emailInput.value.trim(),
             tipo: accountType,
             empresa: accountType === 'business'

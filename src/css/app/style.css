@@ -811,6 +811,25 @@ html { overflow-x: hidden; }
     box-shadow: 0 0 0 3px rgba(124,58,237,.13);
 }
 
+/* Nome de utilizador: o @ fica sempre à frente */
+.input-at {
+    position: relative;
+}
+
+.input-at > span {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-soft);
+    font-size: .9rem;
+    pointer-events: none;
+}
+
+.form-field .input-at input {
+    padding-left: 27px;
+}
+
 .form-field small {
     font-size: .75rem;
     color: var(--ink-soft);

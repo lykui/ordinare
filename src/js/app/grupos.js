@@ -70,6 +70,49 @@ function souResponsavel(d) {
     return meuNome() === d.responsavel;
 }
 
+// "Valores fixos": cada membro paga um valor fixo (€) ou uma percentagem (%) de cada despesa
+function unidadeDe(d, m) {
+    return d.regra.unid[m] === 'pct' ? 'pct' : 'eur';
+}
+
+// Quanto cabe a cada pessoa de uma despesa (só entre as pessoas escolhidas nela).
+//  - Partes iguais: valor / número de pessoas.
+//  - Valores fixos: primeiro os valores fixos em €; o que sobra é dividido pelas
+//    percentagens de quem escolheu %. Se ninguém escolheu %, o que sobra é dividido
+//    em partes iguais. Se os fixos passarem o valor da despesa, são reduzidos na proporção.
+function partesDespesa(d, valor, parts) {
+
+    var parte = {};
+
+    if (d.regra.mode !== 'fixo') {
+        parts.forEach(function (p) { parte[p] = valor / parts.length; });
+        return parte;
+    }
+
+    var fixos = parts.filter(function (p) { return unidadeDe(d, p) === 'eur'; });
+    var percs = parts.filter(function (p) { return unidadeDe(d, p) === 'pct'; });
+
+    var somaFixos = fixos.reduce(function (s, p) { return s + Math.max(0, num(d.regra.fixo[p])); }, 0);
+    var escala = somaFixos > valor ? valor / somaFixos : 1;
+
+    parts.forEach(function (p) { parte[p] = 0; });
+    fixos.forEach(function (p) { parte[p] = Math.max(0, num(d.regra.fixo[p])) * escala; });
+
+    var resto = valor - somaFixos * escala;
+    if (resto < .005) return parte;
+
+    if (percs.length) {
+        var somaPct = percs.reduce(function (s, p) { return s + Math.max(0, num(d.regra.pct[p])); }, 0);
+        percs.forEach(function (p) {
+            parte[p] += somaPct > 0 ? resto * Math.max(0, num(d.regra.pct[p])) / somaPct : resto / percs.length;
+        });
+    } else {
+        parts.forEach(function (p) { parte[p] += resto / parts.length; });
+    }
+
+    return parte;
+}
+
 // Dividir despesas: quanto cada um pagou, a sua parte, o saldo e quem paga a quem
 function calcAcertos(d) {
 
@@ -84,13 +127,9 @@ function calcAcertos(d) {
         var parts = (t.parts || d.members).filter(function (p) { return p in parte; });
         if (!parts.length) return;
 
-        var soma = parts.reduce(function (s, p) { return s + num(d.regra.pct[p]); }, 0);
+        var desta = partesDespesa(d, t.amount, parts);
 
-        parts.forEach(function (p) {
-            parte[p] += d.regra.mode === 'percent' && soma > 0
-                ? t.amount * num(d.regra.pct[p]) / soma
-                : t.amount / parts.length;
-        });
+        parts.forEach(function (p) { parte[p] += desta[p]; });
 
         if (t.by in pago) pago[t.by] += t.amount;
     });
