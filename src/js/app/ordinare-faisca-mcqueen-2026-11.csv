@@ -1,0 +1,9 @@
+﻿"Data";"Tipo";"Descrição";"Cliente / Fornecedor";"N.º fatura";"Valor sem IVA";"Taxa IVA";"IVA";"Total";"Estado"
+"25/11/2026";"Entrada";"venda de pneus";"michilan";"FT 2026/001";"90000,00";"23%";"20700,00";"110700,00";"Recebido"
+"25/11/2026";"Saída";"pagar os funcionários";"banco";"";"6000,00";"23%";"1380,00";"7380,00";"Pago"
+
+"Total de entradas";"";"";"";"";"";"";"";"110700,00"
+"Total de saídas";"";"";"";"";"";"";"";"7380,00"
+"IVA cobrado";"";"";"";"";"";"";"20700,00"
+"IVA pago";"";"";"";"";"";"";"1380,00"
+"IVA a entregar (estimativa)";"";"";"";"";"";"";"19320,00"

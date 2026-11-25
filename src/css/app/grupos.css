@@ -1,0 +1,158 @@
+/* =========================================
+   GRUPOS (tab "Em conjunto" do dashboard.html)
+   Cartões dos grupos, aba Membros e acertos / caixa, apagar grupo.
+========================================= */
+
+/* Cartões dos grupos */
+.dash .dash-group-card {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-height: 150px;
+    transition: border-color .2s, transform .2s;
+}
+
+.dash .dash-group-card:hover {
+    border-color: var(--chart);
+    transform: translateY(-2px);
+}
+
+.dash-group-name {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.dash-avatars { display: flex; }
+
+.dash-avatar {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    margin-left: -6px;
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--chart);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.dash-avatar:first-child { margin-left: 0; }
+
+.dash-group-balance {
+    margin-top: auto;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.dash .dash-group-new {
+    align-items: center;
+    justify-content: center;
+    border-style: dashed;
+    background: transparent;
+    color: var(--ink-soft);
+}
+
+.dash .dash-group-new .ti { font-size: 24px; color: var(--chart); }
+
+/* Aba "Membros e acertos" / "Membros e caixa" */
+
+.dash-banner-col {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.dash-settle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--surface);
+    border-radius: 10px;
+}
+
+.dash-settle > span {
+    flex: 1;
+    min-width: 200px;
+    font-size: 15px;
+}
+
+.dash-member-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dash-member-card .dash-card-head { margin: 0; }
+
+.dash-member-status {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.dash .dash-chip {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px dashed var(--ink-muted);
+    border-radius: 99px;
+    color: var(--ink-muted);
+    text-align: center;
+}
+
+.dash .dash-chip[aria-pressed="true"] {
+    border: 1px solid var(--chart);
+    background: var(--primary-soft);
+    color: var(--ink);
+}
+
+.dash-pct-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dash-pct-row > span:first-child { flex: 1; }
+
+.dash .dash-pct-row input {
+    width: 72px;
+    text-align: right;
+}
+
+.dash-quota {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    background: var(--surface-alt);
+    border-radius: 10px;
+}
+
+.dash-quota .dash-track { background: var(--bg); }
+
+.dash-quota-body {
+    flex: 1;
+    min-width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+/* Apagar grupo: confirmação */
+.dash .dash-btn-danger { background: var(--expense); color: #fff; }
+
+.dash-confirm {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--expense) 11%, transparent);
+}
