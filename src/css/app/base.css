@@ -1,0 +1,95 @@
+/* =========================================
+   BASE (todas as páginas)
+   Cores (modo claro e escuro), reset, botão do tema e o "eyebrow" dos títulos.
+========================================= */
+
+:root {
+    --primary: #7c3aed;        /* roxo: identidade */
+    --primary-hover: #6d28d9;
+    --primary-text: #6d28d9;   /* roxo para texto/links */
+    --accent: #3b82f6;         /* azul: interação */
+    --ink: #1e1b2e;            /* texto principal */
+    --ink-soft: #5b5870;
+    --bg: #f8f7fc;
+    --surface: #ffffff;
+    --surface-alt: #f3f1fa;
+    --border: #e6e3f0;
+    --ink-muted: #8c89a0;
+    --income: #10b981;         /* verde: rendimentos */
+    --expense: #ef4444;        /* vermelho: despesas */
+    --warning: #d97706;
+    --primary-soft: rgba(124, 58, 237, .12);
+    --on-primary: #ffffff;
+    --chart: #7c3aed;          /* roxo dos gráficos e destaques do dashboard */
+    --chart-2: #3b82f6;
+}
+
+/* ===== MODO ESCURO ===== */
+[data-theme="dark"] {
+    --primary-text: #a78bfa;
+    --ink: #ede9fe;
+    --ink-soft: #b4b0cc;
+    --bg: #0f0d1a;
+    --surface: #181527;
+    --surface-alt: #211d35;
+    --border: #2d2845;
+    --ink-muted: #7f7b99;
+    --income: #34d399;
+    --expense: #f87171;
+    --warning: #fbbf24;
+    --primary-soft: rgba(167, 139, 250, .16);
+    --on-primary: #1a1030;
+    --chart: #a78bfa;
+    --chart-2: #60a5fa;
+}
+
+body.page {
+    background: var(--bg);
+    color: var(--ink);
+    transition: background-color .2s ease, color .2s ease;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+a { text-decoration: none; }
+li { list-style: none; }
+html { overflow-x: hidden; }
+
+/* Botão claro / escuro */
+.theme-toggle {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color .2s ease, transform .2s ease;
+}
+.theme-toggle:hover { border-color: var(--primary); transform: rotate(15deg); }
+.theme-toggle svg { width: 20px; height: 20px; }
+.theme-toggle .icon-sun { display: none; }
+[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+/* Etiqueta pequena por cima dos títulos (página inicial, login e registo) */
+.hero-eyebrow,
+.section-eyebrow {
+    display: inline-block;
+    color: var(--primary-text);
+    font-size: .76rem;
+    font-weight: 800;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    margin-bottom: .85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-toggle { transition: none; }
+}

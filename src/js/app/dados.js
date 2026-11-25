@@ -109,6 +109,13 @@ function normalizarGrupo(g) {
     g.acertos = g.acertos || [];
     g.regra = g.regra || { mode: 'iguais', pct: {} };
     g.regra.pct = g.regra.pct || {};
+    g.regra.fixo = g.regra.fixo || {};   // valor fixo (€) de cada membro em cada despesa
+    g.regra.unid = g.regra.unid || {};   // 'eur' (valor fixo) ou 'pct' (percentagem)
+    // A opção "Percentagens" passou a "Valores fixos", onde cada um escolhe € ou %
+    if (g.regra.mode === 'percent') {
+        g.regra.mode = 'fixo';
+        g.members.forEach(function (m) { if (!g.regra.unid[m]) g.regra.unid[m] = 'pct'; });
+    }
     g.quota = g.quota || 0;
     return g;
 }

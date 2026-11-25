@@ -29,6 +29,45 @@ function linhasPercentagem(d, bloqueado) {
     '</p>';
 }
 
+// Valores fixos: cada membro escolhe € (valor fixo em cada despesa) ou % (do que sobra)
+function linhasValorFixo(d, bloqueado) {
+
+    var dis = bloqueado ? ' disabled' : '';
+
+    var linhas = d.members.map(function (m) {
+
+        var u = unidadeDe(d, m);
+        var valor = u === 'eur'
+            ? (d.regra.fixo[m] == null ? '0' : d.regra.fixo[m])
+            : (d.regra.pct[m] == null ? '0' : d.regra.pct[m]);
+
+        return '<label class="dash-pct-row"><span>' + esc(m) + '</span>' +
+            '<input inputmode="decimal" ' + (u === 'eur' ? 'data-fixo' : 'data-pct') + '="' + esc(m) + '" value="' + esc(valor) + '"' + dis +
+                ' aria-label="' + (u === 'eur' ? 'Valor fixo de ' : 'Percentagem de ') + esc(m) + '">' +
+            '<select data-unid="' + esc(m) + '"' + dis + ' aria-label="€ ou % para ' + esc(m) + '">' +
+                '<option value="eur"' + (u === 'eur' ? ' selected' : '') + '>€</option>' +
+                '<option value="pct"' + (u === 'pct' ? ' selected' : '') + '>%</option>' +
+            '</select></label>';
+    }).join('');
+
+    var fixos = d.members.filter(function (m) { return unidadeDe(d, m) === 'eur'; });
+    var percs = d.members.filter(function (m) { return unidadeDe(d, m) === 'pct'; });
+    var somaFixos = fixos.reduce(function (s, m) { return s + Math.max(0, num(d.regra.fixo[m])); }, 0);
+    var somaPct = percs.reduce(function (s, m) { return s + Math.max(0, num(d.regra.pct[m])); }, 0);
+
+    var resumo = fixos.length
+        ? 'Valores fixos: ' + fmt(somaFixos) + ' por despesa. '
+        : '';
+
+    resumo += percs.length
+        ? 'O resto é dividido por ' + percs.map(esc).join(', ') + ' (' + String(r2(somaPct)).replace('.', ',') + '%' +
+            (Math.abs(somaPct - 100) < .5 ? '' : '; devia dar 100%, é ajustado na proporção') + ').'
+        : 'O que sobrar é dividido em partes iguais.';
+
+    return linhas +
+        '<p class="dash-msg ' + (!percs.length || Math.abs(somaPct - 100) < .5 ? 'is-income' : 'is-warning') + '">' + resumo + '</p>';
+}
+
 function cartaoMembros(d) {
 
     var gere = souResponsavel(d), eu = meuNome();
@@ -189,10 +228,10 @@ function vistaAcertos(d) {
                 '<section class="dash-card dash-stack">' +
                     '<div class="dash-card-head"><p class="dash-card-title">Como dividem as despesas</p>' +
                         (gere ? '' : '<span class="dash-muted">Só ' + esc(d.responsavel) + ' pode alterar</span>') + '</div>' +
-                    controloSeg('data-regra', d.regra.mode, [['iguais', 'Partes iguais'], ['percent', 'Percentagens']], !gere) +
-                    (d.regra.mode === 'percent' ? linhasPercentagem(d, !gere) : '') +
-                    '<p class="dash-muted">' + (d.regra.mode === 'percent'
-                        ? 'Cada despesa é dividida por estas percentagens, entre as pessoas escolhidas nela.'
+                    controloSeg('data-regra', d.regra.mode, [['iguais', 'Partes iguais'], ['fixo', 'Valores fixos']], !gere) +
+                    (d.regra.mode === 'fixo' ? linhasValorFixo(d, !gere) : '') +
+                    '<p class="dash-muted">' + (d.regra.mode === 'fixo'
+                        ? 'Em cada despesa, quem tem € paga esse valor fixo e quem tem % paga essa parte do que sobra. Só conta quem foi escolhido na despesa.'
                         : 'Cada despesa é dividida em partes iguais pelas pessoas escolhidas nela.') + '</p>' +
                 '</section>' +
 
@@ -383,6 +422,8 @@ function cliqueMembros(T) {
         } else {
             g.members = g.members.filter(function (x) { return x !== quem; });
             delete g.regra.pct[quem];
+            delete g.regra.fixo[quem];
+            delete g.regra.unid[quem];
             if (estado.chips) estado.chips = estado.chips.filter(function (x) { return x !== quem; });
             estado.msgMembros = quem + ' saiu do grupo.';
             estado.msgMembrosOk = true;
@@ -398,6 +439,18 @@ function mudancaMembros(T) {
 
     if (T.hasAttribute('data-pct')) {
         conta().regra.pct[T.getAttribute('data-pct')] = T.value.trim();
+        renderDepoisDoClique();
+        return true;
+    }
+
+    if (T.hasAttribute('data-fixo')) {
+        conta().regra.fixo[T.getAttribute('data-fixo')] = T.value.trim();
+        renderDepoisDoClique();
+        return true;
+    }
+
+    if (T.hasAttribute('data-unid')) {
+        conta().regra.unid[T.getAttribute('data-unid')] = T.value;
         renderDepoisDoClique();
         return true;
     }

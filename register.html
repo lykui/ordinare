@@ -11,7 +11,8 @@
     <title>Criar conta | Ordinare</title>
 
     <link rel="stylesheet" href="src/css/lib/sonner.css">
-    <link rel="stylesheet" href="src/css/app/style.css">
+    <link rel="stylesheet" href="src/css/app/base.css">
+    <link rel="stylesheet" href="src/css/app/auth.css">
 
     <script>
         (function () {
@@ -170,12 +171,21 @@
                     <div class="form-field">
                         <label for="username">Nome de utilizador</label>
 
-                        <input type="text"
-                               id="username"
-                               name="username"
-                               placeholder="Ex.: gustavo"
-                               autocomplete="username"
-                               required>
+                        <div class="input-at">
+                            <span aria-hidden="true">@</span>
+                            <input type="text"
+                                   id="username"
+                                   name="username"
+                                   placeholder="nome.apelido"
+                                   autocomplete="username"
+                                   maxlength="20"
+                                   autocapitalize="none"
+                                   spellcheck="false"
+                                   aria-describedby="username-hint"
+                                   required>
+                        </div>
+
+                        <small id="username-hint">Letras, números, ponto ou _. Os outros vão poder encontrar-te por este @.</small>
                     </div>
 
                     <div class="form-field full-field">
