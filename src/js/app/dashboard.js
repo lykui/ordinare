@@ -449,7 +449,7 @@ function renderMantendoFoco() {
     var ativo = document.activeElement, alvo = null, cursor = null, fim = null;
 
     if (ativo && dashApp.contains(ativo)) {
-        ['data-pct', 'data-limit', 'data-quota', 'data-regra', 'data-view'].some(function (attr) {
+        ['data-pct', 'data-fixo', 'data-unid', 'data-limit', 'data-quota', 'data-regra', 'data-view'].some(function (attr) {
             if (ativo.hasAttribute(attr)) {
                 alvo = '[' + attr + '="' + ativo.getAttribute(attr).replace(/"/g, '\\"') + '"]';
                 return true;
