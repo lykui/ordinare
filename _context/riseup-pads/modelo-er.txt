@@ -1,0 +1,18 @@
+(cópia do pad online — versão refinada em _context/especificacao/06-modelo-de-dados.md)
+
+
+==================
+MODELO RELACIONAL:
+TODO:DANIEL - Identificar e refinar as entidades e as suas relações nesta secção, por baixo fica o padrão a seguir:
+        
+(exemplo) Entidade1 (breve descrição da entidade...)
+- coluna1                       INT                   NOT NULL                       (breve descrição dessa coluna...)
+- coluna2                       VARCHAR(200)              NULL                       (breve descrição dessa coluna...)
+- coluna3                       DATE                      NOW                        (breve descrição dessa coluna...
+                                                                                      multiplas linhas ficam assim...)
+
+(exemplo) Entidade2 (breve descrição da entidade...)
+- coluna1                       INT                   NOT NULL                       (breve descrição dessa coluna...)
+- coluna2                       VARCHAR(200)              NULL                       (breve descrição dessa coluna...)
+- coluna3                       DATE                      NOW                        (breve descrição dessa coluna...
+                                                                                      multiplas linhas ficam assim...)

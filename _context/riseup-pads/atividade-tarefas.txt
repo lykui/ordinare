@@ -1,0 +1,8 @@
+(cópia do pad online — ver _context/GUIA-DANIEL.md para o plano de tarefas)
+
+
+Tarefa do Gustavo (25/11/06): Na parte de "Em conjunto" em Membros e Acertos, na aba "Como dividem as despesas" deverá ser retirado a opção de Percentagens e substituir por uma Opção de Valores Fixos (ou seja Adão paga 10€ e o Jorge paga 12,5€ e a Rita e dar para escolher entre % ou valor fixo)
+
+Os usernames vão ter sempre um @ atrás.
+
+Dashboard de admin (ideia por desenvolver)
