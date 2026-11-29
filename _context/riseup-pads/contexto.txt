@@ -1,0 +1,66 @@
+(cópia do pad online — versão refinada em _context/especificacao/)
+
+
+Ordinare - Gestor Financeiro
+
+Objetivo:
+- Gerir dinheiro individualmente ou coletivamente
+- Criar um objectivo individual ou em conjunto com outras pessoas
+- Seguir os meus gastos e potenciais desvios desse objetivo
+- ?? Gamificação e motivação para cumprir o objetivo ??
+- ? continua ... ?
+
+Para quem? Com quem?
+- Individual
+- Em conjunto: com o irmão, parceira, ou com o colega de quarto
+
+Tipos de Contas:
+- Conta Individual (com possibilidade de criar um ou mais [Grupo Coletivo | Projeto Financeiro]: com multiplos utilizadores com objetivos financeiros em comum)
+- Conta Empresarial: (TODO: por refinar...)
+
+Porquê?
+- O Gustavo (ou alguém) tem muita dificuldade em gerir o seu dinheiro.
+- ? continua ... ?
+
+Fluxo de utilização:
+- Registar
+- Fazer Login
+- Dashboard: Gastos Fixos, Mensais
+- ? continua ... ?
+
+Outras ideias:
+- Categorizar Despezas:
+    Saber quanto se gastou em Supermercado, Transportes, Restaurantes ou Saúde através dos descritivos 
+    potencialmente fornecidos pelos bancos.
+- Definir Objectivos Financeiros:
+    Poder definir metas de poupança ou objetivos financeiros, como juntar para uma viagem ou entrada de casa.
+    Com objectivos financeiros definidos, seria possível mostrar que margem para gastos livres é que o utilizador
+    possui.
+
+Modelo de Negocio:
+- Parece-me ser B2C, terá aplicabilidade B2B?
+
+Plataformas:
+- Web
+- Mobile
+
+AVISOS:
+- O Gustavo irá estar ausente e não poderá participar no projeto:
+  - de 28 de Novembro a 02 de Dezembro.
+
+
+ANOTAÇÕES DO GUSTAVO:
+- Na Página "Transações", na categoria "Outros", deverá ser possível introduzir uma nova Categoria. (caso haja tempo)
+
+NAVEGAÇÃO:
+- Adicionar ás páginas de login e register uma forma de voltar para o home.
+
+REGISTER + TIPOS DE CONTA:
+- Em vez de ser "Conta Duo/Dupla" vai ser "Conta Coletiva".
+- Ao escolher "Conta Coletiva", deverá haver a possibilidade de adicionar um responsável pelo grupo.
+Deverá ser possivel criar varios grupos no Shared e varias empresas no Business
+Na dashboard, vai ter uma tab entre os tipos de contas. No Shared/Business vai aparecer os grupos/empresas que essa pessoa estará adicionada
+
+ALERTS / DIALOGS / MODALS:
+- Utilizar o Sonner Toast em vez do SweetAlert2 para os alerts e dialogs.
+- Utilizar o Bootstrap para modais mais complexas (com detalhes / formulários / listagens / etc)

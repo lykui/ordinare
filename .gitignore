@@ -1,0 +1,6 @@
+# Configuração pessoal / local (não versionada)
+.clinerules/
+.cline/
+
+# Credenciais locais
+_context/conta-partilhada.md
