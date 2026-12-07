@@ -4,3 +4,9 @@
 
 # Credenciais locais
 _context/conta-partilhada.md
+
+# Fotos de perfil enviadas e acesso local à BD
+assets/uploads/avatares/*
+!assets/uploads/avatares/.gitkeep
+!assets/uploads/avatares/.htaccess
+src/config/config.local.php

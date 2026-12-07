@@ -1,0 +1,247 @@
+/* =========================================
+   CONTA E PESSOAS
+   Avatares, menu da conta, pesquisa por @, inbox, código de grupo,
+   aviso de saldo baixo e página de definições.
+========================================= */
+
+[hidden] { display: none !important; }
+
+.avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--primary-soft);
+    color: var(--primary-text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.avatar-mini { width: 20px; height: 20px; font-size: 10px; }
+.avatar-grande { width: 44px; height: 44px; font-size: 17px; }
+.avatar-perfil { width: 96px; height: 96px; font-size: 36px; }
+
+.contador {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 99px;
+    background: var(--expense);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Menu da conta */
+.conta-menu { position: relative; }
+
+.conta-menu .conta-botao {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    color: var(--ink);
+    font: 600 14px system-ui, sans-serif;
+    cursor: pointer;
+}
+
+.conta-menu .conta-lista {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 1100;
+    display: flex;
+    flex-direction: column;
+    min-width: 200px;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 14px 38px rgba(15, 12, 35, .18);
+    font: 14px system-ui, sans-serif;
+}
+
+.conta-lista a,
+.conta-menu .conta-lista button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.conta-lista a:hover,
+.conta-menu .conta-lista button:hover { background: var(--surface-alt); }
+
+.conta-quem {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 4px;
+    padding: 6px 10px 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--ink);
+}
+
+.conta-quem small { color: var(--ink-soft); }
+
+@media (max-width: 991px) {
+    .navbar-ord .conta-menu .conta-lista { right: auto; left: 0; }
+}
+
+/* Pesquisa de pessoas */
+.pesquisa { position: relative; width: 100%; }
+.pesquisa input { width: 100%; }
+
+.pesquisa-lista {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 50;
+    max-height: 300px;
+    overflow-y: auto;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 14px 38px rgba(15, 12, 35, .22);
+}
+
+.pesquisa-lista p { padding: 8px 10px; color: var(--ink-soft); font-size: 13px; }
+
+.pesquisa .pesquisa-lista button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+}
+
+.pesquisa .pesquisa-lista button[aria-selected="true"],
+.pesquisa .pesquisa-lista button:hover { background: var(--surface-alt); }
+.pesquisa .pesquisa-lista button:disabled { opacity: .55; cursor: default; }
+
+.pesquisa-texto { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.3; }
+.pesquisa-texto small { color: var(--ink-soft); }
+
+.pessoas-escolhidas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+.pessoa-etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 6px 3px 4px;
+    border-radius: 99px;
+    background: var(--primary-soft);
+    color: var(--ink);
+    font-size: 13px;
+}
+
+.pessoa-etiqueta button {
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.pessoa-linha { display: flex; align-items: center; gap: 8px; }
+
+/* Cabeçalho do dashboard */
+.dash-header-right { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.dash-nav-item { position: relative; text-decoration: none; }
+.dash-nav-item .contador { margin-left: auto; }
+
+@media (max-width: 640px) {
+    .dash-nav-item .contador { position: absolute; top: 0; right: 0; }
+    .conta-nome { display: none; }
+}
+
+/* Inbox */
+.inbox-linha { flex-wrap: wrap; }
+.inbox-nova { font-weight: 600; }
+
+/* Código do grupo */
+.entrar-codigo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.entrar-codigo .dash-card-title { margin-bottom: 2px; }
+
+.dash input.codigo-input {
+    width: 130px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: .2em;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.codigo-grande {
+    font: 700 32px ui-monospace, Consolas, monospace;
+    letter-spacing: .25em;
+    color: var(--chart);
+}
+
+/* Saldo quase a zero */
+.alerta-saldo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--warning);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--warning) 14%, transparent);
+}
+
+.alerta-saldo .ti { font-size: 24px; color: var(--warning); }
+.alerta-saldo span { display: flex; flex-direction: column; }
+.alerta-saldo a { color: var(--primary-text); text-decoration: underline; }
+
+/* Definições */
+.perfil { display: flex; flex-direction: column; gap: 14px; max-width: 560px; }
+.perfil label:not(.dash-btn) { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 500; }
+.perfil label small { color: var(--ink-soft); font-weight: 400; }
+.perfil-foto { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.perfil label.dash-btn { cursor: pointer; }
+.escondido { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+/* Botão "voltar" do grupo, mais visível */
+.dash .dash-back {
+    padding: 5px 12px 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    background: var(--surface);
+}
+
+.dash .dash-back:hover { border-color: var(--chart); text-decoration: none; }
+
+/* Pesquisa dentro do registo */
+.auth-card .pesquisa-lista { font-size: 14px; }

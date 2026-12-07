@@ -1,6 +1,6 @@
 /* =========================================
    LOGIN E REGISTO (login.html, register.html)
-   Vídeo de fundo, cartão do formulário, escolha do tipo de conta e passo do grupo.
+   Vídeo de fundo, cartão do formulário, passo do grupo.
 ========================================= */
 
 /* Vídeo de fundo */
@@ -286,7 +286,7 @@
 }
 
 /* =========================================
-   ESCOLHA DE CONTA (CARDS)
+   CARTÃO DO PASSO "CRIAR UM GRUPO"
 ========================================= */
 
 .auth-shell-register {
@@ -331,10 +331,6 @@
 
 .account-card-personal {
     background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 55%, #3b82f6 100%);
-}
-
-.account-card-business {
-    background: linear-gradient(135deg, #3b2a8f 0%, #5b21b6 55%, #7c3aed 100%);
 }
 
 /* escurece ligeiramente a parte de baixo, para o texto ler bem */
@@ -419,38 +415,6 @@
 }
 
 /* barra "Conta X · Alterar" no topo do formulário */
-
-.account-selected {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 14px;
-    margin: 0 0 18px;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    background: rgba(124,58,237,.08);
-    font-size: .86rem;
-    color: var(--ink-soft);
-}
-
-.account-selected strong {
-    color: var(--primary-text);
-}
-
-.account-change {
-    border: 0;
-    background: none;
-    padding: 4px 2px;
-    color: var(--primary-text);
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.account-change:hover {
-    text-decoration: underline;
-}
 
 /* passo "Queres criar um grupo?" depois do registo */
 
