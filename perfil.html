@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="icon" href="assets/imgs/favicon.png">
+
+    <title>Definições | Ordinare</title>
+
+    <link rel="stylesheet" href="src/css/lib/tabler-icons.css">
+    <link rel="stylesheet" href="src/css/lib/sonner.css">
+    <link rel="stylesheet" href="src/css/app/base.css?v=2">
+    <link rel="stylesheet" href="src/css/app/dashboard.css?v=2">
+    <link rel="stylesheet" href="src/css/app/conta.css?v=2">
+
+    <script>
+        (function () {
+            var tema = localStorage.getItem('ordinare-tema') ||
+                (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+
+            document.documentElement.setAttribute('data-theme', tema);
+        })();
+    </script>
+</head>
+
+<body class="dash-page">
+
+    <div class="dash">
+
+        <aside class="dash-side">
+
+            <a class="dash-brand" href="index.html">
+                <span class="dash-brand-mark">O</span>
+                <span class="dash-brand-name">Ordinare</span>
+            </a>
+
+            <nav class="dash-nav" aria-label="Menu">
+                <a class="dash-nav-item" href="dashboard.html" aria-label="Dashboard">
+                    <i class="ti ti-layout-dashboard" aria-hidden="true"></i><span class="dash-nav-label">Dashboard</span>
+                </a>
+                <a class="dash-nav-item" href="dashboard.html?vista=inbox" aria-label="Inbox">
+                    <i class="ti ti-inbox" aria-hidden="true"></i><span class="dash-nav-label">Inbox</span>
+                </a>
+                <a class="dash-nav-item is-active" href="perfil.html" aria-label="Definições">
+                    <i class="ti ti-settings" aria-hidden="true"></i><span class="dash-nav-label">Definições</span>
+                </a>
+            </nav>
+
+            <button class="dash-nav-item dash-theme" id="theme-toggle" type="button" aria-label="Alternar modo claro e escuro">
+                <i class="ti ti-moon icon-moon" aria-hidden="true"></i>
+                <i class="ti ti-sun icon-sun" aria-hidden="true"></i>
+                <span class="dash-nav-label">
+                    <span class="label-dark">Modo escuro</span>
+                    <span class="label-light">Modo claro</span>
+                </span>
+            </button>
+
+        </aside>
+
+        <main class="dash-main">
+
+            <header class="dash-header">
+                <div>
+                    <h1>Definições</h1>
+                    <p class="dash-muted">O teu perfil e a tua conta</p>
+                </div>
+                <div id="menu-conta"></div>
+            </header>
+
+            <div class="perfil">
+
+                <section class="dash-card dash-stack">
+                    <p class="dash-card-title">Foto de perfil</p>
+                    <div class="perfil-foto">
+                        <span id="perfil-avatar"></span>
+                        <div class="dash-form-row">
+                            <label class="dash-btn" for="foto">Escolher foto</label>
+                            <input type="file" id="foto" accept="image/jpeg,image/png,image/webp" class="escondido">
+                            <button type="button" class="dash-btn dash-btn-muted" id="foto-remover">Remover</button>
+                        </div>
+                    </div>
+                    <p class="dash-muted">JPG, PNG ou WEBP, até 2 MB. É cortada ao centro, em quadrado.</p>
+                </section>
+
+                <form class="dash-card dash-stack" id="dados-form" novalidate>
+                    <p class="dash-card-title">Dados pessoais</p>
+
+                    <label>Nome completo
+                        <input type="text" id="nome" maxlength="120" autocomplete="name" required>
+                    </label>
+
+                    <label>Nome de utilizador
+                        <input type="text" id="username" disabled>
+                        <small>Não se pode alterar: é por ele que os outros te encontram.</small>
+                    </label>
+
+                    <label>E-mail
+                        <input type="email" id="email" maxlength="254" autocomplete="email" required>
+                    </label>
+
+                    <label id="password-email-campo" hidden>Palavra-passe atual (para mudar o e-mail)
+                        <input type="password" id="password-email" autocomplete="current-password">
+                    </label>
+
+                    <label>Saldo inicial (€)
+                        <input type="text" id="saldo-inicial" inputmode="decimal">
+                        <small>O dinheiro que já tinhas antes de começares a registar movimentos.</small>
+                    </label>
+
+                    <label>Avisar quando o saldo chegar a (€)
+                        <input type="text" id="limite" inputmode="decimal">
+                        <small>Predefinição: 20 €. Escreve 0 para não receber o aviso.</small>
+                    </label>
+
+                    <div><button class="dash-btn">Guardar alterações</button></div>
+                </form>
+
+                <form class="dash-card dash-stack" id="password-form" novalidate>
+                    <p class="dash-card-title">Segurança</p>
+
+                    <label>Palavra-passe atual
+                        <input type="password" id="atual" autocomplete="current-password" required>
+                    </label>
+
+                    <label>Palavra-passe nova
+                        <input type="password" id="nova" minlength="8" autocomplete="new-password" required>
+                    </label>
+
+                    <label>Repetir a palavra-passe nova
+                        <input type="password" id="repetir" autocomplete="new-password" required>
+                    </label>
+
+                    <div><button class="dash-btn">Alterar palavra-passe</button></div>
+                </form>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="src/js/lib/sonner.js"></script>
+    <script src="src/js/app/utils.js?v=2"></script>
+    <script src="src/js/app/api.js?v=2"></script>
+    <script src="src/js/app/tema.js?v=2"></script>
+    <script src="src/js/app/conta-menu.js?v=2"></script>
+    <script src="src/js/app/perfil.js?v=2"></script>
+
+</body>
+</html>

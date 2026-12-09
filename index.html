@@ -11,8 +11,9 @@
 
     <link href="src/css/lib/bootstrap.css" rel="stylesheet">
     <link href="src/css/lib/sonner.css" rel="stylesheet">
-    <link rel="stylesheet" href="src/css/app/base.css">
-    <link rel="stylesheet" href="src/css/app/inicio.css">
+    <link rel="stylesheet" href="src/css/app/base.css?v=2">
+    <link rel="stylesheet" href="src/css/app/inicio.css?v=2">
+    <link rel="stylesheet" href="src/css/app/conta.css?v=2">
 
     <script>
         (function () {
@@ -50,12 +51,13 @@
                 <li class="nav-item">
                     <a class="nav-link" href="#objetivos">Objetivos</a>
                 </li>
-                <li class="nav-item">
+                <li class="nav-item" data-visitante>
                     <a class="nav-link" href="login.html">Entrar</a>
                 </li>
-                <li class="nav-item">
+                <li class="nav-item" data-visitante>
                     <a class="btn btn-registo" href="register.html">Criar conta</a>
                 </li>
+                <li class="nav-item" id="nav-conta" hidden></li>
                 <li class="nav-item">
                     <button class="theme-toggle" id="theme-toggle"
                             type="button"
@@ -233,7 +235,7 @@
 
             <div class="row g-4 mt-2">
 
-                <div class="col-md-4">
+                <div class="col-md-6">
                     <article class="card-ord mode-card">
                         <div class="icon">👤</div>
                         <h3>Single</h3>
@@ -245,10 +247,10 @@
                     </article>
                 </div>
 
-                <div class="col-md-4">
+                <div class="col-md-6">
                     <article class="card-ord mode-card">
                         <div class="icon">👥</div>
-                        <h3>Coletiva</h3>
+                        <h3>Em conjunto</h3>
                         <p>
                             Um espaço partilhado para casais, família
                             ou colegas de casa. Define um responsável
@@ -258,24 +260,11 @@
                     </article>
                 </div>
 
-                <div class="col-md-4">
-                    <article class="card-ord mode-card">
-                        <div class="icon">▦</div>
-                        <h3>Empresarial</h3>
-                        <p>
-                            Uma área dedicada a pequenos negócios
-                            para organizar receitas, custos e objetivos
-                            da atividade.
-                        </p>
-                        <span class="mode-tag">Pequenos negócios</span>
-                    </article>
-                </div>
-
             </div>
 
             <p class="section-footnote">
-                Podes pertencer a vários grupos ou empresas,
-                de acordo com os convites e permissões associados à tua conta.
+                Podes pertencer a vários grupos: entra por convite
+                ou com o código de 5 caracteres do grupo.
             </p>
 
         </div>
@@ -357,7 +346,7 @@
                 <ul>
                     <li><a href="#como-funciona">Como funciona</a></li>
                     <li><a href="#modalidades">Modalidades</a></li>
-                    <li><a href="login.html">Entrar</a></li>
+                    <li data-visitante><a href="login.html">Entrar</a></li>
                     <li><a href="register.html">Criar conta</a></li>
                 </ul>
             </div>
@@ -373,7 +362,10 @@
 
 <script src="src/js/lib/bootstrap.js"></script>
 <script src="src/js/lib/sonner.js"></script>
-<script src="src/js/app/tema.js"></script>
+<script src="src/js/app/tema.js?v=2"></script>
+<script src="src/js/app/api.js?v=2"></script>
+<script src="src/js/app/conta-menu.js?v=2"></script>
+<script src="src/js/app/inicio.js?v=2"></script>
 
 </body>
 </html>

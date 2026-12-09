@@ -1,0 +1,48 @@
+(cópia do pad online — versão refinada em _context/especificacao/05-regras-de-negocio.md)
+
+
+==================
+REGRAS DE NEGÓCIO:
+     TODO:DANIEL - Especificar as regras de negócio.
+     - Primeiro focar no essêncial para a versão simulada.
+     - Concluir posteriormente as investigações abaixo para completar/refinar as regras.
+
+==================
+INVESTIGAR ENTRETANTO:
+Money Manager (Realbyte)
+Ver do que se trata a vista em calendário, descrita pelo Gemini, no "Ponto Forte" desta solução:
+"Simples, leve, funciona offline e tem vista em calendário."
+
+https://www.google.com/search?q=Money+Manager+(Realbyte)+vista+em+calend%C3%A1rio&sca_esv=6b79fc50a529c852&aep=1&cs=1&biw=1920&bih=911&prmd=ivns&sxsrf=AKL5yDheWeW2qxibDeC5DCWsSOqcQqIKUg:1795537601630&source=lnms&fbs=ACAhTvwdifjn2dKXmjtOfBxVFl_koHVe5RLSnJlTH2QYaq_YVdLmrLcUHX_SwxOCJnubtIIHVRoe-tT9uyqq1HrjHtbcylL9zALCInbq8e_beLMl1fx3Al9zdWyYrNvwYsLNIGI8Kspve9Q6knsRJiZpSGvrGrg2neSkPicWUstRvPq6DEluF0Y&sa=X&ved=2ahUKEwif6bPngqGYAxUpcaQEHUzsDwIQ0pQJegQICRAF
+
+Imagens:
+https://www.google.com/search?sa=X&sca_esv=6b79fc50a529c852&aep=1&cs=1&sxsrf=AKL5yDg2u8e69ZcZsjz6xBY061uAvLXOHQ:1795537602820&udm=2&fbs=ACAhTvwdifjn2dKXmjtOfBxVFl_koHVe5RLSnJlTH2QYaq_YVdLmrLcUHX_SwxOCJnubtIIHVRoe-tT9uyqq1HrjHtbcylL9zALCInbq8e_beLMl1fx3Al9zdWyYrNvwYsLNIGI8Kspve9Q6knsRJiZpSGvrGrg2neSkPicWUstRvPq6DEluF0Y&q=Money+Manager+(Realbyte)+vista+em+calend%C3%A1rio&ved=2ahUKEwi0svzngqGYAxVAcaQEHe4YLcsQtKgLegQIERAB&biw=1920&bih=911&dpr=1#sv=CAMSUxoyKhBlLWEwQWdsTUlKeU50QUJNMg5hMEFnbE1JSnlOdEFCTToOeXV6ZGd4SUhRcDVHOU0gBCoXCgFzEhBlLWEwQWdsTUlKeU50QUJNGAEwAVACGAcg2Mf0uQtKCBACGAEgAigB
+-------------------
+
+==================
+INVESTIGAR DEPOIS:
+Open Banking (APIs de terceiros para conecção com contas bancárias)
+https://www.google.com/search?q=open+banking&oq=Open+Banking&gs_lcrp=EgZjaHJvbWUqDQgAEAAYkQIYgAQYigUyDQgAEAAYkQIYgAQYigUyBwgBEAAYgAQyBwgCEAAYgAQyBwgDEAAYgAQyBwgEEAAYgAQyBwgFEAAYgAQyCggGEAAYgAQYtAcyBwgHEAAYgAQyBwgIEAAYgAQyBwgJEAAYgATSAQgxNzI3ajBqN6gCALACAA&sourceid=chrome&source=chrome.ob&ie=UTF-8
+ 
+Existem API's de terceiros que nos permitem tornar este projeto real, através do consentimento do utilizador, podemos aceder em modo de leitura a dados reais de movimentos das contas bancárias do mesmo, sem termos de nos preocupar com os atritos e segurança. Isto seria útil para categorizar os gastos de um utilizador.
+
+Também nos permite programaticamente agendar/pedir transferências entre contas bancarias, isto possibilitaria agilizar a transferência do dinheiro a outros utilizadores (por exemplo, quando um utilizador deve a outro, ou agilização para projetos colectivos).
+-------------------
+
+Zero-Based Budgeting:
+Conceito onde a decisão de cada "euro" é préviamente planeado/dedicado a um dever financeiro (contas a pagar, poupanças, etc...)
+https://gemini.google.com/app/a02e8ff73064c1c4
+
+Autenticação por Google / Facebook / Outros:
+TODO:DANIEL - Explocar APIs que permitam realizar autenticação através de perfis digitais populares.
+
+-------------------
+Será necessário backoffice e contas de gestão/administração?
+https://gemini.google.com/app/623fc35ff72d4931
+
+-------------------
+Suporte para múltiplas moedas?
+Investigar, potencialmente util para utilizadores que possuem contas bancárias em diferentes países / currencies diferentes.
+
+https://www.google.com/search?q=Toshl+Finance+Suporte+para+multiplas+moedas+%2F+currencies&sca_esv=0361c451ebf7e4e2&sxsrf=AKL5yDicViW-2xmKlHwPN-k3sXUkQX3OUw%3A1795536888093&ei=-LcFa72YBfvkkdUP5Zuo4AE&biw=1920&bih=911&uact=5&oq=Toshl+Finance+Suporte+para+multiplas+moedas+%2F+currencies&gs_lp=Egxnd3Mtd2l6LXNlcnAiOFRvc2hsIEZpbmFuY2UgU3Vwb3J0ZSBwYXJhIG11bHRpcGxhcyBtb2VkYXMgLyBjdXJyZW5jaWVzMgUQABjvBTIFEAAY7wUyBRAAGO8FMgUQABjvBTIFEAAY7wVIrQxQAFj1AnAAeAGQAQCYAfMBoAHgAqoBBTAuMS4xuAEDyAEA-AEC-AEBmAICoALoApgDAJIHBTAuMS4xoAf-BrIHBTAuMS4xuAfoAsIHAzAuMsgHBIAIAQ&sclient=gws-wiz-serp
+-------------------

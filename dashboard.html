@@ -11,9 +11,11 @@
     <title>Dashboard | Ordinare</title>
 
     <link rel="stylesheet" href="src/css/lib/tabler-icons.css">
-    <link rel="stylesheet" href="src/css/app/base.css">
-    <link rel="stylesheet" href="src/css/app/dashboard.css">
-    <link rel="stylesheet" href="src/css/app/grupos.css">
+    <link rel="stylesheet" href="src/css/lib/sonner.css">
+    <link rel="stylesheet" href="src/css/app/base.css?v=2">
+    <link rel="stylesheet" href="src/css/app/dashboard.css?v=2">
+    <link rel="stylesheet" href="src/css/app/grupos.css?v=2">
+    <link rel="stylesheet" href="src/css/app/conta.css?v=2">
 
     <script>
         (function () {
@@ -36,7 +38,7 @@
                 <span class="dash-brand-name">Ordinare</span>
             </a>
 
-            <!-- Preenchido pelo site.js conforme o tipo de conta -->
+            <!-- Preenchido pelo dashboard.js -->
             <nav class="dash-nav" id="dash-nav" aria-label="Menu do dashboard"></nav>
 
             <button class="dash-nav-item dash-theme"
@@ -64,9 +66,12 @@
                     <p class="dash-muted" id="dash-sub"></p>
                 </div>
 
-                <div class="dash-seg" role="tablist" aria-label="Finanças individuais ou em conjunto">
-                    <button type="button" role="tab" data-modo="single">Single</button>
-                    <button type="button" role="tab" data-modo="conjunto">Em conjunto</button>
+                <div class="dash-header-right">
+    <div class="dash-seg" role="tablist" aria-label="Finanças individuais ou em conjunto">
+                        <button type="button" role="tab" data-modo="single">Single</button>
+                        <button type="button" role="tab" data-modo="conjunto">Em conjunto</button>
+                    </div>
+                    <div id="menu-conta"></div>
                 </div>
             </header>
 
@@ -77,16 +82,19 @@
     </div>
 
     <script src="src/js/lib/chart.js"></script>
-    <script src="src/js/app/utils.js"></script>
-    <script src="src/js/app/dados.js"></script>
-    <script src="src/js/app/tema.js"></script>
-    <script src="src/js/app/grupos.js"></script>
-    <script src="src/js/app/dashboard.js"></script>
-    <script src="src/js/app/transacoes.js"></script>
-    <script src="src/js/app/orcamentos.js"></script>
-    <script src="src/js/app/objetivos.js"></script>
-    <script src="src/js/app/grupos-lista.js"></script>
-    <script src="src/js/app/grupos-membros.js"></script>
+    <script src="src/js/lib/sonner.js"></script>
+    <script src="src/js/app/utils.js?v=2"></script>
+    <script src="src/js/app/api.js?v=2"></script>
+    <script src="src/js/app/tema.js?v=2"></script>
+    <script src="src/js/app/conta-menu.js?v=2"></script>
+    <script src="src/js/app/pesquisa.js?v=2"></script>
+    <script src="src/js/app/dashboard.js?v=2"></script>
+    <script src="src/js/app/transacoes.js?v=2"></script>
+    <script src="src/js/app/orcamentos.js?v=2"></script>
+    <script src="src/js/app/objetivos.js?v=2"></script>
+    <script src="src/js/app/grupos-lista.js?v=2"></script>
+    <script src="src/js/app/grupos-membros.js?v=2"></script>
+    <script src="src/js/app/inbox.js?v=2"></script>
 
 </body>
 </html>

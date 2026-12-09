@@ -33,7 +33,6 @@ function vistaObjetivos() {
                 '<input id="g-target" inputmode="decimal" placeholder="Meta (€)" aria-label="Valor da meta" style="width:110px">' +
                 '<button type="button" class="dash-btn" id="g-add"><i class="ti ti-plus" aria-hidden="true"></i>Criar</button>' +
             '</div>' +
-            '<p id="g-err" class="dash-error" role="alert"></p>' +
         '</div>' +
         '</div>';
 }
@@ -43,7 +42,6 @@ function vistaObjetivos() {
 
 function cliqueObjetivos(T) {
 
-    var d = conta();
     var contrib = T.closest('[data-contrib]');
 
     if (contrib) {
@@ -53,10 +51,7 @@ function cliqueObjetivos(T) {
 
         if (!(v > 0)) { inp.focus(); return true; }
 
-        d.goals.forEach(function (g) {
-            if (g.id === id) g.saved = Math.min(g.target, Math.round((g.saved + v) * 100) / 100);
-        });
-        render();
+        executar('meta_contribuir', { meta_id: id, valor: v }, 'Contribuição registada.');
         return true;
     }
 
@@ -64,13 +59,11 @@ function cliqueObjetivos(T) {
 
         var nome = document.getElementById('g-name').value.trim();
         var meta = lerValor(document.getElementById('g-target').value);
-        var gErro = document.getElementById('g-err');
 
-        if (!nome) { gErro.textContent = 'Dá um nome ao objetivo.'; return true; }
-        if (!(meta > 0)) { gErro.textContent = 'Indica uma meta maior que zero.'; return true; }
+        if (!nome) { toast.error('Dá um nome ao objetivo.'); return true; }
+        if (!(meta > 0)) { toast.error('Indica uma meta maior que zero.'); return true; }
 
-        d.goals.push({ id: novoId(dados), name: nome, target: meta, saved: 0 });
-        render();
+        executar('meta_criar', { grupo_id: grupoIdAtual(), nome: nome, alvo: meta }, 'Objetivo criado.');
         return true;
     }
 

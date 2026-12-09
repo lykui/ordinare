@@ -11,8 +11,9 @@
     <title>Criar conta | Ordinare</title>
 
     <link rel="stylesheet" href="src/css/lib/sonner.css">
-    <link rel="stylesheet" href="src/css/app/base.css">
-    <link rel="stylesheet" href="src/css/app/auth.css">
+    <link rel="stylesheet" href="src/css/app/base.css?v=2">
+    <link rel="stylesheet" href="src/css/app/auth.css?v=2">
+    <link rel="stylesheet" href="src/css/app/conta.css?v=2">
 
     <script>
         (function () {
@@ -67,98 +68,16 @@
                 <h1 id="auth-title">Cria a tua conta.</h1>
 
                 <p id="auth-subtitle">
-                    Escolhe o tipo de conta que melhor se adapta a ti.
+                    Preenche os dados para preparar o teu espaço financeiro.
                 </p>
             </div>
 
-            <!-- Passo 1: escolher o tipo de conta -->
-
-            <div class="account-picker" id="account-picker">
-
-                <button class="account-card account-card-personal"
-                        type="button"
-                        data-account="personal">
-
-                    <svg class="account-card-art" viewBox="0 0 24 24"
-                         fill="none" stroke="currentColor" stroke-width="1.5"
-                         aria-hidden="true">
-                        <circle cx="12" cy="8" r="4"/>
-                        <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
-                    </svg>
-
-                    <span class="account-card-eyebrow">Para ti</span>
-                    <strong class="account-card-title">Pessoal</strong>
-                    <span class="account-card-text">
-                        As tuas finanças pessoais, sozinho ou em conjunto com outras pessoas.
-                    </span>
-
-                    <span class="account-card-arrow" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2.4"
-                             stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M5 12h14M13 6l6 6-6 6"/>
-                        </svg>
-                    </span>
-                </button>
-
-                <button class="account-card account-card-business"
-                        type="button"
-                        data-account="business">
-
-                    <svg class="account-card-art" viewBox="0 0 24 24"
-                         fill="none" stroke="currentColor" stroke-width="1.5"
-                         aria-hidden="true">
-                        <rect x="4" y="3" width="16" height="18" rx="1.5"/>
-                        <path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2M10 21v-3h4v3"/>
-                    </svg>
-
-                    <span class="account-card-eyebrow">Para o teu negócio</span>
-                    <strong class="account-card-title">Empresas</strong>
-                    <span class="account-card-text">
-                        Gere as finanças da tua empresa. Requer um e-mail empresarial.
-                    </span>
-
-                    <span class="account-card-arrow" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none"
-                             stroke="currentColor" stroke-width="2.4"
-                             stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M5 12h14M13 6l6 6-6 6"/>
-                        </svg>
-                    </span>
-                </button>
-
-            </div>
-
-            <!-- Passo 2: formulário (aparece depois de escolher) -->
-
-            <form id="register-form" novalidate hidden>
-
-                <input type="hidden" name="account_type" id="account-type" value="">
-
-                <div class="account-selected">
-                    <span class="account-selected-label">
-                        Conta <strong id="account-selected-name">Pessoal</strong>
-                    </span>
-
-                    <button class="account-change" type="button" id="account-change">
-                        ← Alterar
-                    </button>
-                </div>
+            <form id="register-form" novalidate>
 
                 <div class="form-grid">
 
-                    <div class="form-field full-field" id="business-name-field" hidden>
-                        <label for="business-name">Nome da empresa</label>
-
-                        <input type="text"
-                               id="business-name"
-                               name="business_name"
-                               placeholder="Nome do negócio"
-                               autocomplete="organization">
-                    </div>
-
                     <div class="form-field">
-                        <label for="fullname" id="fullname-label">Nome completo</label>
+                        <label for="fullname">Nome completo</label>
 
                         <input type="text"
                                id="fullname"
@@ -189,7 +108,7 @@
                     </div>
 
                     <div class="form-field full-field">
-                        <label for="email" id="email-label">E-mail</label>
+                        <label for="email">E-mail</label>
 
                         <input type="email"
                                id="email"
@@ -198,10 +117,6 @@
                                autocomplete="email"
                                required>
 
-                        <small id="email-hint" hidden>
-                            Usa o e-mail da tua empresa (ex.: nome@empresa.pt).
-                            Não são aceites e-mails pessoais como Gmail ou Hotmail.
-                        </small>
                     </div>
 
                     <div class="form-field">
@@ -249,7 +164,7 @@
 
             </form>
 
-            <!-- Passo 3 (só conta pessoal): criar já um grupo? -->
+            <!-- Passo 2: criar já um grupo? -->
 
             <div class="group-step" id="group-step" hidden>
 
@@ -270,7 +185,7 @@
                         <span class="account-card-eyebrow">Em conjunto</span>
                         <strong class="account-card-title">Criar um grupo</strong>
                         <span class="account-card-text">
-                            Dá-lhe um nome e indica quem faz parte. Ficas como responsável.
+                            Dá-lhe um nome e convida quem faz parte. Ficas como responsável.
                         </span>
 
                         <span class="account-card-arrow" aria-hidden="true">
@@ -324,14 +239,11 @@
                         </fieldset>
 
                         <div class="form-field full-field">
-                            <label for="group-members">Outros membros <span>(opcional)</span></label>
+                            <label>Convidar pessoas <span>(opcional)</span></label>
 
-                            <input type="text"
-                                   id="group-members"
-                                   name="group_members"
-                                   placeholder="Nomes separados por vírgulas, ex.: Ana, Rui">
+                            <div id="group-members"></div>
 
-                            <small>Podes adicionar mais pessoas depois.</small>
+                            <small>Recebem um convite na inbox. Também podes convidar depois, ou dar-lhes o código do grupo.</small>
                         </div>
 
                     </div>
@@ -358,8 +270,10 @@
     </main>
 
     <script src="src/js/lib/sonner.js"></script>
-    <script src="src/js/app/tema.js"></script>
-    <script src="src/js/app/registo.js"></script>
+    <script src="src/js/app/tema.js?v=2"></script>
+    <script src="src/js/app/api.js?v=2"></script>
+    <script src="src/js/app/pesquisa.js?v=2"></script>
+    <script src="src/js/app/registo.js?v=2"></script>
 
 </body>
 </html>

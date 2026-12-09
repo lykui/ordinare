@@ -1,7 +1,7 @@
 /* =========================================
-   DASHBOARDS (dashboard.html e dashboard-b.html)
+   DASHBOARDS (dashboard.html e perfil.html)
    Estrutura (barra lateral, cabeçalho), cartões, KPI, gráficos, listas, botões,
-   formulários e as peças usadas nos dois dashboards.
+   formulários e as peças partilhadas.
 ========================================= */
 
 body.dash-page {
@@ -508,7 +508,7 @@ body.dash-page {
     font-size: 13px;
 }
 
-/* Peças partilhadas (grupos e empresa) */
+/* Peças partilhadas */
 
 .dash-stack {
     display: flex;
@@ -591,6 +591,7 @@ body.dash-page {
     .dash-main { padding: 16px 14px; }
 
     .dash-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 @media (prefers-reduced-motion: reduce) {
     .dash-view { animation: none; }

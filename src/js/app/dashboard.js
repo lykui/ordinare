@@ -2,8 +2,8 @@
 // DASHBOARD PESSOAL (dashboard.html)
 // Tabs Single / Em conjunto, menu, cabeçalho, render e a vista "Dashboard" com os gráficos.
 // As outras vistas estão em transacoes.js, orcamentos.js, objetivos.js,
-// grupos-lista.js e grupos-membros.js.
-// Precisa de: chart.js, utils.js, dados.js, grupos.js
+// grupos-lista.js, grupos-membros.js e inbox.js.
+// Precisa de: chart.js, sonner.js, utils.js, api.js, conta-menu.js
 // ====================================
 
 'use strict';
@@ -19,7 +19,12 @@ for (var mi = 5; mi >= 0; mi--) {
 var MES_ATUAL = MESES_LONGOS[hojeData().getMonth()] + ' de ' + hojeData().getFullYear();
 var PALETA = ['#7c3aed', '#3b82f6', '#a78bfa', '#60a5fa', '#c4b5fd', '#93c5fd'];
 
-// Lido em iniciarDashboard(), depois de gravar um registo novo que venha no endereço
+var TIPOS_GRUPO = {
+    dividir: 'Dividir despesas',
+    caixa: 'Caixa comum'
+};
+
+// Vem do servidor (ação "estado"); volta a ser pedido depois de cada alteração
 var dados = null;
 var url = new URLSearchParams(window.location.search);
 
@@ -27,81 +32,111 @@ var estado = {
     // 'single' | 'conjunto'
     modo: url.get('tab') === 'conjunto' ? 'conjunto' : 'single',
     grupoId: +url.get('grupo') || null,
-    vista: 'dash',
+    vista: url.get('vista') === 'inbox' ? 'inbox' : 'dash',
     aEditar: null,
     aCriarGrupo: false,
     filtro: { q: '', tipo: 'all' },
-    chips: null,            // "Dividir entre" no formulário de despesa do grupo
-    msgMembros: '', msgMembrosOk: false,
-    confirmarApagar: false,  // segundo clique para apagar o grupo
-    msgGrupo: '',            // mensagem do cartão "Grupo"
-    avisoLista: '',          // mensagem na lista de grupos (ex.: depois de sair)
-    msgCaixa: '', msgCaixaOk: false
+    chips: null,             // "Dividir entre" no formulário de despesa do grupo
+    rascunhoModo: null,      // modo de divisão / quotas escolhido mas ainda não guardado
+    confirmarApagar: false   // segundo clique para apagar o grupo
 };
 
 var graficos = [];
 var viewBox = document.getElementById('dash-view');
 
 
-// ---------- Arranque ----------
+// ---------- Arranque e servidor ----------
+
+function carregar() {
+    return api('estado').then(function (r) {
+        dados = r;
+        menuConta(document.getElementById('menu-conta'), r.utilizador, r.contadores);
+        avisarSaldoBaixo();
+    }).catch(function (e) {
+        if (e.status === 401) window.location.replace('login.html');
+        throw e;
+    });
+}
+
+// Envia uma alteração, volta a ler o estado e redesenha. Devolve null se falhar.
+var ocupado = false;
+
+function executar(acao, corpo, mensagemOk) {
+    if (ocupado) return Promise.resolve(null);      // evita o duplo clique
+    ocupado = true;
+
+    return api(acao, corpo).then(function (r) {
+        return carregar().then(function () {
+            render();
+            if (mensagemOk) toast.success(mensagemOk);
+            return r === null ? true : r;
+        });
+    }).catch(function (e) {
+        toast.error(e.message);
+        return null;
+    }).finally(function () { ocupado = false; });
+}
+
+// Aviso de saldo quase a zero: só volta a aparecer quando o saldo muda
+function avisarSaldoBaixo() {
+    var a = dados.saldoBaixo;
+    try {
+        if (!a) { sessionStorage.removeItem('ordinare-saldo-avisado'); return; }
+        var chave = dados.utilizador.id + ':' + a.saldo;
+        if (sessionStorage.getItem('ordinare-saldo-avisado') === chave) return;
+        sessionStorage.setItem('ordinare-saldo-avisado', chave);
+    } catch (e) { if (!a) return; }
+    toast.warning(a.mensagem);
+}
 
 function iniciarDashboard() {
-
-    aplicarRegistoDoEndereco();          // dados.js
-    dados = lerDados();
-
-    // Vindo do registo com um grupo para criar (ver REGISTO: PASSO "QUERES CRIAR UM GRUPO?")
-    if (url.get('novoGrupo')) {
-        var novo = criarGrupo(dados, url.get('novoGrupo'), url.get('membros'), url.get('tipo'));
-        if (novo.grupo) estado.grupoId = novo.grupo.id;
-    }
 
     dashApp.addEventListener('click', function (e) {
 
         var T = e.target;
+        if (!dados) return;
 
         // Cada ficheiro trata os seus botões (devolve true se o clique era dele)
         if (cliqueTabs(T)) return;
+        if (cliqueInbox(T)) return;           // inbox.js
         if (cliqueListaGrupos(T)) return;     // grupos-lista.js
         if (cliqueMembros(T)) return;         // grupos-membros.js
         if (cliqueMenu(T)) return;
         if (cliqueTransacoes(T)) return;      // transacoes.js
         if (cliqueObjetivos(T)) return;       // objetivos.js
 
-        // O tema.js já troca o tema (secção MODO CLARO / ESCURO);
-        // aqui só redesenhamos os gráficos com as novas cores.
-        if (T.closest('#theme-toggle')) {
-            if (estado.vista === 'dash' && conta()) render();
-            return;
-        }
+        // O tema.js já troca o tema; aqui só redesenhamos os gráficos com as novas cores
+        if (T.closest('#theme-toggle') && estado.vista === 'dash' && conta()) render();
     });
 
     dashApp.addEventListener('change', function (e) {
-        var T = e.target;
-        mudancaTransacoes(T);                 // transacoes.js
-        if (mudancaMembros(T)) return;        // grupos-membros.js
-        mudancaOrcamentos(T);                 // orcamentos.js
+        mudancaTransacoes(e.target);          // transacoes.js
+        mudancaOrcamentos(e.target);          // orcamentos.js
     });
 
     dashApp.addEventListener('input', escreverTransacoes);     // transacoes.js
-    dashApp.addEventListener('submit', submeterMembros);       // grupos-membros.js
-    dashApp.addEventListener('keydown', teclaListaGrupos);     // grupos-lista.js
+    dashApp.addEventListener('submit', function (e) {
+        e.preventDefault();
+        submeterFormulario(e.target);         // grupos-membros.js
+    });
 
-    document.addEventListener('pointerdown', function () { ponteiroEmBaixo = true; }, true);
-    document.addEventListener('pointerup', function () {
-        ponteiroEmBaixo = false;
-        if (renderAdiado) {
-            renderAdiado = false;
-            window.setTimeout(renderMantendoFoco, 0);   // depois do clique
-        }
-    }, true);
+    carregar().then(render).catch(function (e) { if (e.status !== 401) toast.error(e.message); });
 
-    render();
+    // Convites novos aparecem sem ser preciso recarregar a página
+    window.setInterval(function () {
+        if (!dados) return;
+        api('contadores').then(function (c) {
+            if (c.convites === dados.contadores.convites && c.avisos === dados.contadores.avisos) return;
+            if (c.convites > dados.contadores.convites) toast.info('Tens um convite novo na inbox.');
+            dados.contadores = c;
+            menuConta(document.getElementById('menu-conta'), dados.utilizador, c);
+            desenharMenu();
+            if (estado.vista === 'inbox') vistaInbox();
+        }).catch(function () {});
+    }, 20000);
 }
 
-if (dashApp && dashApp.getAttribute('data-dash') === 'pessoal') {
-    document.addEventListener('DOMContentLoaded', iniciarDashboard);
-}
+if (dashApp) document.addEventListener('DOMContentLoaded', iniciarDashboard);
 
 
 // ---------- Conta aberta e totais ----------
@@ -110,25 +145,33 @@ function grupoAtual() {
     return dados.grupos.filter(function (g) { return g.id === estado.grupoId; })[0] || null;
 }
 
-// A "conta" que está a ser vista: pessoal, grupo aberto ou empresa
+// A "conta" que está a ser vista: pessoal ou grupo aberto
 function conta() {
     if (estado.modo === 'conjunto') return grupoAtual();
     return dados.single;
 }
 
-function nomeConta() {
-    var u = lerUtilizador();
-    return conta().name;
+function grupoIdAtual() {
+    return estado.modo === 'conjunto' ? estado.grupoId : 0;
 }
 
-// soMes: só as transações do mês atual (sem isso: desde sempre, para o saldo)
+function nomeMembro(g, id) {
+    return g.pessoas[id] ? g.pessoas[id].nome : '?';
+}
+
+// Categorias de um tipo ('income' | 'expense')
+function categoriasDe(tipo) {
+    return dados.categorias.filter(function (c) { return c.tipo === tipo; });
+}
+
+// soMes: só as transações do mês atual
 function totais(d, soMes) {
     var i = 0, e = 0;
     (d || conta()).tx.forEach(function (t) {
         if (soMes && !eDesteMes(t.data)) return;
         if (t.type === 'income') i += t.amount; else e += t.amount;
     });
-    return { i: i, e: e };
+    return { i: r2(i), e: r2(e) };
 }
 
 function porCategoria() {
@@ -152,11 +195,12 @@ function ultimos6Meses(d) {
 }
 
 function maisRecente(a, b) {
-    return a.data < b.data ? 1 : a.data > b.data ? -1 : b.id - a.id;
+    var n = function (t) { return +String(t.id).replace(/\D/g, ''); };
+    return a.data < b.data ? 1 : a.data > b.data ? -1 : n(b) - n(a);
 }
 
 function barra(p, cor) {
-    return '<div class="dash-track"><div class="dash-bar" style="width:' + Math.min(p, 100) +
+    return '<div class="dash-track"><div class="dash-bar" style="width:' + Math.max(0, Math.min(p, 100)) +
         '%;background:' + cor + '"></div></div>';
 }
 
@@ -243,9 +287,18 @@ function criarGraficos(inc, exp, cats) {
 function vistaDashboard() {
 
     var d = conta(), s = totais(d, true), bc = porCategoria();
-    var tudo = totais(d);
-    var saldo = d.open + tudo.i - tudo.e;
-    var taxa = s.i > 0 ? Math.round((s.i - s.e) / s.i * 100) : 0;
+
+    // Num grupo de dividir não há "saldo da conta": mostra-se o que tenho a receber ou a pagar
+    var dividir = d.tipo === 'dividir';
+    var rotuloSaldo = dividir ? 'O teu saldo no grupo' : d.tipo === 'caixa' ? 'Saldo da caixa' : 'Saldo atual';
+    var saldo = dividir ? d.pessoas[d.eu].saldo : d.balance;
+    var taxa = s.i > 0 ? Math.round((s.i - s.e) / s.i * 100) + '%' : '—';
+
+    var alerta = estado.modo === 'single' && dados.saldoBaixo
+        ? '<div class="alerta-saldo" role="alert"><i class="ti ti-alert-triangle" aria-hidden="true"></i><span>' +
+            '<strong>' + esc(dados.saldoBaixo.mensagem) + '</strong>' +
+            '<small>Avisamos quando o saldo chega a ' + fmt(dados.saldoBaixo.limite) + '. Podes mudar este valor nas <a href="perfil.html">definições</a>.</small></span></div>'
+        : '';
 
     var top = Object.keys(bc)
         .sort(function (a, b) { return bc[b] - bc[a]; })
@@ -269,12 +322,12 @@ function vistaDashboard() {
         .join('');
 
     viewBox.innerHTML =
-        '<div class="dash-view">' +
+        '<div class="dash-view">' + alerta +
         '<div class="dash-grid dash-grid-4">' +
-            '<div class="dash-card dash-kpi-primary"><p class="dash-muted">Saldo atual</p><p class="dash-kpi-value">' + fmt(saldo) + '</p></div>' +
+            '<div class="dash-card dash-kpi-primary"><p class="dash-muted">' + rotuloSaldo + '</p><p class="dash-kpi-value">' + fmt(saldo) + '</p></div>' +
             '<div class="dash-card"><p class="dash-muted dash-kpi-label"><i class="ti ti-arrow-down-left is-income" aria-hidden="true"></i> Rendimentos</p><p class="dash-kpi-value">' + fmt(s.i) + '</p></div>' +
             '<div class="dash-card"><p class="dash-muted dash-kpi-label"><i class="ti ti-arrow-up-right is-expense" aria-hidden="true"></i> Despesas</p><p class="dash-kpi-value">' + fmt(s.e) + '</p></div>' +
-            '<div class="dash-card"><p class="dash-muted dash-kpi-label"><i class="ti ti-percentage is-accent" aria-hidden="true"></i> ' + 'Taxa de poupança' + '</p><p class="dash-kpi-value">' + taxa + '%</p></div>' +
+            '<div class="dash-card"><p class="dash-muted dash-kpi-label"><i class="ti ti-percentage is-accent" aria-hidden="true"></i> ' + 'Taxa de poupança' + '</p><p class="dash-kpi-value">' + taxa + '</p></div>' +
         '</div>' +
 
         '<div class="dash-grid dash-grid-charts">' +
@@ -314,106 +367,122 @@ function vistaDashboard() {
 
 // ---------- Render ----------
 
-function render() {
+function desenharMenu() {
 
     var naLista = estado.modo === 'conjunto' && !grupoAtual();
+    var g = estado.modo === 'conjunto' ? grupoAtual() : null;
+    var n = dados.contadores.convites + dados.contadores.avisos;
+    var itens = [];
 
-    if (naLista) estado.grupoId = null;
+    if (naLista) {
+        itens.push(['lista', 'Os meus grupos', 'ti-users-group']);
+    } else {
+        if (g) itens.push(['voltar', 'Os meus grupos', 'ti-arrow-left']);
+        itens.push(
+            ['dash', 'Dashboard', 'ti-layout-dashboard'],
+            ['tx', 'Transações', 'ti-arrows-exchange'],
+            ['bud', 'Orçamentos', 'ti-wallet'],
+            ['goals', 'Objetivos', 'ti-target']
+        );
+        if (g) itens.push(['special', g.tipo === 'caixa' ? 'Membros e caixa' : 'Membros e acertos',
+            g.tipo === 'caixa' ? 'ti-pig-money' : 'ti-users']);
+    }
 
-    var g = grupoAtual();
-    var extra = estado.modo === 'conjunto'
-        ? (g && g.tipo === 'caixa' ? ['Membros e caixa', 'ti-pig-money', 'Membros e caixa'] : ['Membros e acertos', 'ti-users', 'Membros e acertos'])
-        : null;
+    itens.push(['inbox', 'Inbox', 'ti-inbox']);
 
-    if (estado.vista === 'special' && !extra) estado.vista = 'dash';
+    document.getElementById('dash-nav').innerHTML = itens.map(function (i) {
+        var ativo = i[0] === estado.vista || (i[0] === 'lista' && estado.vista !== 'inbox');
+        var atributo = i[0] === 'voltar' || i[0] === 'lista' ? 'data-voltar' : 'data-view="' + i[0] + '"';
+        return '<button type="button" class="dash-nav-item' + (ativo ? ' is-active' : '') + '" ' + atributo + ' aria-label="' + i[1] + '">' +
+            '<i class="ti ' + i[2] + '" aria-hidden="true"></i><span class="dash-nav-label">' + i[1] + '</span>' +
+            (i[0] === 'inbox' && n ? '<span class="contador">' + n + '</span>' : '') + '</button>';
+    }).join('');
+}
 
-    // Menu lateral (na lista de grupos ainda não há nenhuma conta aberta)
-    var itens = naLista ? [] : [
-        ['dash', 'Dashboard', 'ti-layout-dashboard'],
-        ['tx', 'Transações', 'ti-arrows-exchange'],
-        ['bud', 'Orçamentos', 'ti-wallet'],
-        ['goals', 'Objetivos', 'ti-target']
-    ];
+function render() {
 
-    if (extra && !naLista) itens.push(['special', extra[0], extra[1]]);
+    if (estado.modo === 'conjunto' && !grupoAtual()) estado.grupoId = null;
 
-    document.getElementById('dash-nav').innerHTML = naLista
-        ? '<span class="dash-nav-item is-active"><i class="ti ti-users-group" aria-hidden="true"></i><span class="dash-nav-label">Os meus grupos</span></span>'
-        : itens.map(function (i) {
-            return '<button type="button" class="dash-nav-item' + (i[0] === estado.vista ? ' is-active' : '') + '" data-view="' + i[0] + '" aria-label="' + i[1] + '">' +
-                '<i class="ti ' + i[2] + '" aria-hidden="true"></i><span class="dash-nav-label">' + i[1] + '</span></button>';
-        }).join('');
+    var naInbox = estado.vista === 'inbox';
+    var naLista = estado.modo === 'conjunto' && !estado.grupoId;
+    var g = estado.modo === 'conjunto' ? grupoAtual() : null;
 
-    // Cabeçalho
+    if (estado.vista === 'special' && !g) estado.vista = 'dash';
+
+    desenharMenu();
+
     var titulos = {
         dash: 'Dashboard',
         tx: 'Transações',
         bud: 'Orçamentos',
         goals: 'Objetivos',
-        special: extra ? extra[2] : ''
+        special: g && g.tipo === 'caixa' ? 'Membros e caixa' : 'Membros e acertos',
+        inbox: 'Inbox'
     };
 
-    document.getElementById('dash-title').textContent = naLista ? 'Os meus grupos' : titulos[estado.vista];
+    var n = dados.grupos.length;
 
-    document.getElementById('dash-sub').textContent = naLista
-        ? (dados.grupos.length
-            ? dados.grupos.length + (dados.grupos.length === 1 ? ' grupo' : ' grupos') + ' · escolhe um para ver os detalhes'
-            : 'Finanças em conjunto')
-        : nomeConta() + (estado.modo === 'conjunto' ? ' · ' + TIPOS_GRUPO[g.tipo] : '') + ' · ' + MES_ATUAL;
+    document.getElementById('dash-title').textContent = naInbox ? 'Inbox' : naLista ? 'Os meus grupos' : titulos[estado.vista];
 
-    var voltar = document.getElementById('dash-back');
-    if (voltar) voltar.hidden = !(estado.modo === 'conjunto' && !naLista);
+    document.getElementById('dash-sub').textContent = naInbox
+        ? 'Convites e avisos'
+        : naLista
+            ? (n ? n + (n === 1 ? ' grupo' : ' grupos') + ' · escolhe um para ver os detalhes' : 'Finanças em conjunto')
+            : (g ? g.name + ' · ' + TIPOS_GRUPO[g.tipo] : conta().name) + ' · ' + MES_ATUAL;
+
+    document.getElementById('dash-back').hidden = !g || naInbox;
 
     document.querySelectorAll('[data-modo]').forEach(function (b) {
-        b.classList.toggle('is-active', b.getAttribute('data-modo') === estado.modo);
+        b.classList.toggle('is-active', !naInbox && b.getAttribute('data-modo') === estado.modo);
     });
 
-    // Mantém a tab e o grupo no endereço, para sobreviver a um refresh
-    var q = estado.modo === 'conjunto'
-        ? '?tab=conjunto' + (estado.grupoId ? '&grupo=' + estado.grupoId : '')
+    // Mantém a vista no endereço, para sobreviver a um refresh
+    var q = naInbox ? '?vista=inbox'
+        : estado.modo === 'conjunto' ? '?tab=conjunto' + (estado.grupoId ? '&grupo=' + estado.grupoId : '')
         : window.location.pathname.split('/').pop();
-    try { history.replaceState(null, '', q); } catch (err) { /* file:// em alguns browsers */ }
+    history.replaceState(null, '', q);
 
-    if (naLista || estado.vista !== 'dash') destruirGraficos();
+    if (naInbox || naLista || estado.vista !== 'dash') destruirGraficos();
 
-    if (naLista) {
-        vistaGrupos();
-    } else {
-        ({
-            dash: vistaDashboard,
-            tx: vistaTransacoes,
-            bud: vistaOrcamentos,
-            goals: vistaObjetivos,
-            special: vistaMembros
-        })[estado.vista]();
-    }
-
-    // Mensagens que só aparecem uma vez
-    estado.msgGrupo = '';
-    estado.avisoLista = '';
-
-    guardarDados(dados);
+    if (naInbox) vistaInbox();
+    else if (naLista) vistaGrupos();
+    else ({
+        dash: vistaDashboard,
+        tx: vistaTransacoes,
+        bud: vistaOrcamentos,
+        goals: vistaObjetivos,
+        special: vistaMembros
+    })[estado.vista]();
 }
 
 
 // ---------- Tabs e menu ----------
+
+function limparEstado() {
+    estado.vista = 'dash';
+    estado.aEditar = null;
+    estado.aCriarGrupo = false;
+    estado.chips = null;
+    estado.rascunhoModo = null;
+    estado.confirmarApagar = false;
+    estado.filtro = { q: '', tipo: 'all' };
+}
 
 function cliqueTabs(T) {
 
     var modo = T.closest('[data-modo]');
 
     if (modo) {
+        limparEstado();
         estado.modo = modo.getAttribute('data-modo');
         estado.grupoId = null;
-        estado.vista = 'dash';
-        estado.aEditar = null;
-        estado.aCriarGrupo = false;
-        estado.filtro = { q: '', tipo: 'all' };
         render();
         return true;
     }
 
-    if (T.closest('#dash-back')) {
+    if (T.closest('#dash-back') || T.closest('[data-voltar]')) {
+        limparEstado();
+        estado.modo = 'conjunto';
         estado.grupoId = null;
         render();
         return true;
@@ -429,51 +498,10 @@ function cliqueMenu(T) {
     if (nav) {
         estado.vista = nav.getAttribute('data-view');
         estado.aEditar = null;
+        estado.chips = null;
         render();
         return true;
     }
 
     return false;
-}
-
-
-// ---------- Redesenhar sem perder o clique nem o foco ----------
-
-// Um campo que muda ao perder o foco (ex.: escrever a quota e clicar logo noutro botão)
-// não pode redesenhar a vista a meio do clique, senão o clique perde-se.
-var ponteiroEmBaixo = false, renderAdiado = false;
-
-// Redesenha e devolve o foco (e o cursor) ao campo onde a pessoa estava a escrever
-function renderMantendoFoco() {
-
-    var ativo = document.activeElement, alvo = null, cursor = null, fim = null;
-
-    if (ativo && dashApp.contains(ativo)) {
-        ['data-pct', 'data-fixo', 'data-unid', 'data-limit', 'data-quota', 'data-regra', 'data-view'].some(function (attr) {
-            if (ativo.hasAttribute(attr)) {
-                alvo = '[' + attr + '="' + ativo.getAttribute(attr).replace(/"/g, '\\"') + '"]';
-                return true;
-            }
-            return false;
-        });
-        if (!alvo && ativo.id) alvo = '#' + ativo.id;
-        if (ativo.tagName === 'INPUT') {
-            try { cursor = ativo.selectionStart; fim = ativo.selectionEnd; } catch (err) { cursor = null; }
-        }
-    }
-
-    render();
-
-    var novo = alvo && dashApp.querySelector(alvo);
-    if (novo) {
-        novo.focus();
-        if (cursor != null) {
-            try { novo.setSelectionRange(cursor, fim); } catch (err) { /* tipo de campo sem cursor */ }
-        }
-    }
-}
-
-function renderDepoisDoClique() {
-    if (ponteiroEmBaixo) renderAdiado = true;
-    else window.setTimeout(renderMantendoFoco, 0);   // depois de o foco passar ao campo seguinte
 }

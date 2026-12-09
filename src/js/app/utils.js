@@ -27,12 +27,6 @@ function r2(n) {
     return Math.round(n * 100) / 100;
 }
 
-function opcoes(lista, valor) {
-    return lista.map(function (c) {
-        return '<option' + (c === valor ? ' selected' : '') + '>' + esc(c) + '</option>';
-    }).join('');
-}
-
 function pct(a, b) {
     return b > 0 ? Math.round(a / b * 100) : 0;
 }
